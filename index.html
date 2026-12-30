@@ -1,0 +1,3830 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>OLL Master</title>
+
+    <!-- PWA & iOS App Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png?v=2">
+    <link rel="apple-touch-icon" href="icon.png?v=2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="OLL Master">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#F2F2F7" id="metaThemeColor">
+
+    <style>
+        /* ==========================================================================
+       APPLE HIG & LIQUID GLASS DESIGN TOKENS
+       ========================================================================== */
+        :root {
+            --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+            --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+            /* Light Mode (Default) */
+            --bg-grouped: #F2F2F7;
+            --bg-card: #FFFFFF;
+            --bg-secondary: #E5E5EA;
+            --bg-tertiary: #F2F2F7;
+            --text-primary: #000000;
+            --text-secondary: rgba(60, 60, 67, 0.68);
+            --text-tertiary: rgba(60, 60, 67, 0.42);
+            --hairline: rgba(60, 60, 67, 0.12);
+
+            /* Apple System Colors */
+            --sys-blue: #007AFF;
+            --sys-green: #34C759;
+            --sys-orange: #FF9500;
+            --sys-red: #FF3B30;
+            --sys-yellow: #F5B800;
+
+            /* Liquid Glass Surfaces */
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-bg-strong: rgba(255, 255, 255, 0.84);
+            --glass-border: rgba(255, 255, 255, 0.65);
+            --glass-outer-border: rgba(0, 0, 0, 0.08);
+            --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.09), 0 1px 3px rgba(0, 0, 0, 0.05);
+            --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            --segment-bg: rgba(118, 118, 128, 0.12);
+            --segment-active: #FFFFFF;
+            --segment-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+
+            /* Sticker Colors */
+            --c-U: #FFD60A;
+            --c-D: #F8F8FA;
+            --c-F: #30D158;
+            --c-B: #0A84FF;
+            --c-R: #FF453A;
+            --c-L: #FF9F0A;
+            --c-off: #D1D1D6;
+            --c-core: #1C1C1E;
+
+            /* Layout & Spring */
+            --spring: cubic-bezier(0.32, 0.72, 0, 1);
+            --radius-card: 18px;
+            --radius-pill: 9999px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        [data-theme="dark"] {
+            --bg-grouped: #000000;
+            --bg-card: #1C1C1E;
+            --bg-secondary: #2C2C2E;
+            --bg-tertiary: #2C2C2E;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(235, 235, 245, 0.65);
+            --text-tertiary: rgba(235, 235, 245, 0.38);
+            --hairline: rgba(84, 84, 88, 0.36);
+
+            --sys-blue: #0A84FF;
+            --sys-green: #30D158;
+            --sys-orange: #FF9F0A;
+            --sys-red: #FF3B30;
+            --sys-yellow: #FFD60A;
+
+            --glass-bg: rgba(28, 28, 30, 0.72);
+            --glass-bg-strong: rgba(28, 28, 30, 0.86);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-outer-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+            --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            --segment-bg: rgba(118, 118, 128, 0.24);
+            --segment-active: #3A3A3C;
+            --segment-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+            --c-off: #3A3A3C;
+            --c-core: #0B0B0D;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background-color: var(--bg-grouped);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 16px;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font-family: inherit;
+            color: inherit;
+            border: none;
+            background: none;
+            outline: none;
+        }
+
+        button {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ==========================================================================
+       TOP NAVIGATION BAR (LIQUID GLASS + COLLAPSING LARGE TITLE)
+       ========================================================================== */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            padding-top: var(--safe-top);
+            height: calc(52px + var(--safe-top));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-left: 16px;
+            padding-right: 16px;
+            background: transparent;
+            border-bottom: 0.5px solid transparent;
+            transition: background-color 0.25s var(--spring), border-color 0.25s ease, backdrop-filter 0.25s ease;
+        }
+
+        .top-bar.scrolled {
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            backdrop-filter: blur(28px) saturate(190%);
+            border-bottom-color: var(--hairline);
+        }
+
+        .top-bar-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s var(--spring), transform 0.22s var(--spring);
+            white-space: nowrap;
+        }
+
+        .top-bar.scrolled .top-bar-title {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .top-bar-left,
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+        }
+
+        .glass-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 0.5px solid var(--glass-outer-border);
+            box-shadow: var(--glass-inset);
+            color: var(--sys-blue);
+            transition: transform 0.15s var(--spring), opacity 0.15s ease;
+        }
+
+        .glass-icon-btn:active {
+            transform: scale(0.92);
+            opacity: 0.75;
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 0.5px solid var(--glass-outer-border);
+            box-shadow: var(--glass-inset);
+        }
+
+        .sync-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-tertiary);
+        }
+
+        .sync-dot.synced {
+            background: var(--sys-green);
+        }
+
+        .sync-dot.syncing {
+            background: var(--sys-orange);
+            animation: pulse 1.2s infinite;
+        }
+
+        .sync-dot.error {
+            background: var(--sys-red);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        /* ==========================================================================
+       MAIN CONTAINER & VIEWS
+       ========================================================================== */
+        .app-main {
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            padding-top: calc(56px + var(--safe-top));
+            padding-bottom: calc(108px + var(--safe-bottom));
+            padding-left: 16px;
+            padding-right: 16px;
+            min-height: 100vh;
+        }
+
+        .large-title-wrap {
+            padding: 4px 2px 14px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .large-title {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+        }
+
+        .large-subtitle {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .view-section {
+            display: none;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            animation: fadeSlideIn 0.24s var(--spring);
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==========================================================================
+       IOS NATIVE COMPONENTS (CARDS, LISTS, SEGMENTS, INPUTS, BUTTONS)
+       ========================================================================== */
+        .ios-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 0.5px solid var(--hairline);
+        }
+
+        .ios-list {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 0.5px solid var(--hairline);
+        }
+
+        .ios-list-header {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-secondary);
+            padding: 14px 14px 6px;
+        }
+
+        .ios-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 16px;
+            min-height: 48px;
+            position: relative;
+            background: var(--bg-card);
+            transition: background-color 0.15s ease;
+        }
+
+        .ios-row:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            left: 16px;
+            right: 0;
+            bottom: 0;
+            height: 0.5px;
+            background: var(--hairline);
+        }
+
+        .ios-row.tappable:active {
+            background: var(--bg-secondary);
+        }
+
+        .ios-search-wrap {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .ios-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .ios-search {
+            width: 100%;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--segment-bg);
+            padding: 0 36px 0 36px;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .ios-search::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .ios-search-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--text-tertiary);
+            color: var(--bg-card);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .ios-search-clear.visible {
+            display: inline-flex;
+        }
+
+        /* Segmented Control */
+        .segmented {
+            display: flex;
+            background: var(--segment-bg);
+            padding: 2.5px;
+            border-radius: 10px;
+            gap: 2px;
+            position: relative;
+        }
+
+        .segmented button {
+            flex: 1;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: background-color 0.2s var(--spring), box-shadow 0.2s var(--spring), color 0.15s ease;
+            white-space: nowrap;
+            padding: 0 8px;
+        }
+
+        .segmented button.active {
+            background: var(--segment-active);
+            font-weight: 600;
+            box-shadow: var(--segment-shadow);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 44px;
+            padding: 0 18px;
+            border-radius: 13px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: transform 0.15s var(--spring), opacity 0.15s ease, background-color 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            opacity: 0.85;
+        }
+
+        .btn-primary {
+            background: var(--sys-blue);
+            color: #FFFFFF;
+        }
+
+        .btn-secondary {
+            background: var(--segment-bg);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background: rgba(255, 59, 48, 0.14);
+            color: var(--sys-red);
+        }
+
+        .btn-sm {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* iOS Toggle Switch */
+        .ios-switch {
+            position: relative;
+            width: 51px;
+            height: 31px;
+            flex-shrink: 0;
+        }
+
+        .ios-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .ios-switch-track {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: var(--segment-bg);
+            transition: background-color 0.25s var(--spring);
+            cursor: pointer;
+        }
+
+        .ios-switch-track::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: transform 0.25s var(--spring);
+        }
+
+        .ios-switch input:checked+.ios-switch-track {
+            background: var(--sys-green);
+        }
+
+        .ios-switch input:checked+.ios-switch-track::after {
+            transform: translateX(20px);
+        }
+
+        /* Form Controls */
+        .ios-input,
+        .ios-textarea,
+        .ios-select {
+            width: 100%;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 15px;
+            color: var(--text-primary);
+            border: 0.5px solid var(--hairline);
+        }
+
+        .ios-textarea {
+            resize: vertical;
+            min-height: 76px;
+            line-height: 1.45;
+        }
+
+        /* Horizontal Filter Pills */
+        .pill-scroll {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x;
+            overscroll-behavior-x: contain;
+            padding: 4px 2px 12px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .pill-scroll:active {
+            cursor: grabbing;
+        }
+
+        .pill-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .pill-chip {
+            flex: 0 0 auto;
+            white-space: nowrap;
+            height: 32px;
+            padding: 0 13px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-card);
+            border: 0.5px solid var(--hairline);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: background-color 0.18s var(--spring), color 0.18s var(--spring), border-color 0.18s var(--spring);
+        }
+
+        .pill-chip.active {
+            background: var(--sys-blue);
+            color: #FFFFFF;
+            border-color: transparent;
+        }
+
+        /* ==========================================================================
+       FLOATING LIQUID GLASS TAB BAR (ONE-HANDED PILL)
+       ========================================================================== */
+        .tab-bar-container {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: calc(12px + var(--safe-bottom));
+            z-index: 60;
+            display: flex;
+            justify-content: center;
+            padding: 0 14px;
+            pointer-events: none;
+        }
+
+        .tab-bar {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 440px;
+            height: 62px;
+            border-radius: 31px;
+            background: var(--glass-bg-strong);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            backdrop-filter: blur(30px) saturate(200%);
+            border: 0.5px solid var(--glass-outer-border);
+            box-shadow: var(--glass-shadow), var(--glass-inset);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            padding: 4px 6px;
+        }
+
+        .tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            height: 52px;
+            border-radius: 26px;
+            color: var(--text-secondary);
+            transition: color 0.18s ease, background-color 0.2s var(--spring), transform 0.15s var(--spring);
+        }
+
+        .tab-btn:active {
+            transform: scale(0.92);
+        }
+
+        .tab-btn.active {
+            color: var(--sys-blue);
+            background: rgba(0, 122, 255, 0.11);
+        }
+
+        [data-theme="dark"] .tab-btn.active {
+            background: rgba(10, 132, 255, 0.18);
+        }
+
+        .tab-label {
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        /* ==========================================================================
+       LIBRARY CARDS & OLL SVG
+       ========================================================================== */
+        .lib-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .category-group-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-secondary);
+            margin: 18px 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .oll-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .oll-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .oll-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 12px 14px;
+            border: 0.5px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            cursor: pointer;
+            transition: transform 0.16s var(--spring), background-color 0.15s ease;
+        }
+
+        .oll-card:active {
+            transform: scale(0.985);
+            background: var(--bg-secondary);
+        }
+
+        .oll-thumb {
+            width: 58px;
+            height: 58px;
+            flex-shrink: 0;
+        }
+
+        .oll-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .oll-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+
+        .oll-card-name {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .oll-card-num {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-right: 4px;
+        }
+
+        .oll-card-alg {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-badge {
+            flex-shrink: 0;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            transition: transform 0.15s var(--spring);
+        }
+
+        .status-badge:active {
+            transform: scale(0.9);
+        }
+
+        .status-new {
+            background: var(--segment-bg);
+            color: var(--text-secondary);
+        }
+
+        .status-learning {
+            background: rgba(255, 149, 0, 0.16);
+            color: var(--sys-orange);
+        }
+
+        .status-learned {
+            background: rgba(52, 199, 89, 0.16);
+            color: var(--sys-green);
+        }
+
+        /* ==========================================================================
+       IOS BOTTOM SHEET (3D CUBE PLAYER & DETAIL)
+       ========================================================================== */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.42);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        .sheet-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .bottom-sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 100;
+            max-width: 640px;
+            margin: 0 auto;
+            max-height: 92vh;
+            border-radius: 26px 26px 0 0;
+            background: var(--glass-bg-strong);
+            -webkit-backdrop-filter: blur(36px) saturate(200%);
+            backdrop-filter: blur(36px) saturate(200%);
+            border-top: 0.5px solid var(--glass-border);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+            transform: translateY(105%);
+            transition: transform 0.36s var(--spring);
+            display: flex;
+            flex-direction: column;
+            padding-bottom: var(--safe-bottom);
+        }
+
+        .bottom-sheet.open {
+            transform: translateY(0);
+        }
+
+        .sheet-handle-wrap {
+            padding: 10px 0 6px;
+            display: flex;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sheet-handle {
+            width: 38px;
+            height: 5px;
+            border-radius: 99px;
+            background: var(--text-tertiary);
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 18px 12px;
+            border-bottom: 0.5px solid var(--hairline);
+            flex-shrink: 0;
+        }
+
+        .sheet-title {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .sheet-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .sheet-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--segment-bg);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sheet-body {
+            overflow-y: auto;
+            padding: 16px 18px 24px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ==========================================================================
+       MECHANICAL 27-CUBIE 3D CSS CUBE STAGE
+       ========================================================================== */
+        .cube-stage {
+            width: 100%;
+            height: 236px;
+            border-radius: 18px;
+            background: var(--bg-card);
+            border: 0.5px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 820px;
+            touch-action: none;
+            cursor: grab;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 14px;
+            user-select: none;
+        }
+
+        .cube-stage:active {
+            cursor: grabbing;
+        }
+
+        .cube-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            font-size: 11px;
+            color: var(--text-tertiary);
+            pointer-events: none;
+        }
+
+        .cube-cam-reset {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: var(--radius-pill);
+            background: var(--segment-bg);
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 4;
+            transition: transform 0.15s var(--spring), opacity 0.15s ease;
+        }
+
+        .cube-cam-reset:active {
+            transform: scale(0.93);
+            opacity: 0.8;
+        }
+
+        .cube-3d {
+            width: 0;
+            height: 0;
+            position: relative;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .cube-pivot {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .cubie {
+            position: absolute;
+            left: -21px;
+            top: -21px;
+            width: 42px;
+            height: 42px;
+            transform-style: preserve-3d;
+        }
+
+        .cubie-face {
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            background: var(--c-core);
+            backface-visibility: hidden;
+            border: 0.5px solid rgba(0, 0, 0, 0.35);
+            border-radius: 3px;
+        }
+
+        .cubie-face.cf-F {
+            transform: rotateY(0deg) translateZ(21px);
+        }
+
+        .cubie-face.cf-B {
+            transform: rotateY(180deg) translateZ(21px);
+        }
+
+        .cubie-face.cf-R {
+            transform: rotateY(90deg) translateZ(21px);
+        }
+
+        .cubie-face.cf-L {
+            transform: rotateY(-90deg) translateZ(21px);
+        }
+
+        .cubie-face.cf-U {
+            transform: rotateX(90deg) translateZ(21px);
+        }
+
+        .cubie-face.cf-D {
+            transform: rotateX(-90deg) translateZ(21px);
+        }
+
+        .cubie-sticker {
+            position: absolute;
+            inset: 3px;
+            border-radius: 5px;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(0, 0, 0, 0.14);
+        }
+
+        /* Move Pills & Player Controls */
+        .move-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 14px;
+            padding: 10px;
+            background: var(--bg-card);
+            border-radius: 14px;
+            border: 0.5px solid var(--hairline);
+        }
+
+        .move-pill {
+            padding: 5px 9px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            transition: all 0.15s var(--spring);
+        }
+
+        .move-pill.done {
+            opacity: 0.45;
+        }
+
+        .move-pill.current {
+            background: var(--sys-blue);
+            color: #FFFFFF;
+            transform: scale(1.06);
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .player-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 0.5px solid var(--hairline);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            transition: transform 0.15s var(--spring), background-color 0.15s ease;
+        }
+
+        .player-icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        .player-icon-btn.play-main {
+            width: 48px;
+            height: 48px;
+            background: var(--sys-blue);
+            color: #FFFFFF;
+            border-color: transparent;
+        }
+
+        /* ==========================================================================
+       DRILL VIEW (CSTIMER STYLE)
+       ========================================================================== */
+        .drill-scramble-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 14px 16px;
+            border: 0.5px solid var(--hairline);
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .drill-case-body {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 8px;
+            text-align: left;
+        }
+
+        .drill-case-body.centered {
+            justify-content: center;
+            text-align: center;
+        }
+
+        .drill-case-visual {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: var(--bg-tertiary);
+            border: 0.5px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px;
+            transition: transform 0.15s var(--spring), opacity 0.15s ease;
+        }
+
+        .drill-case-visual:active {
+            transform: scale(0.94);
+            opacity: 0.85;
+        }
+
+        .drill-scramble-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .drill-scramble-text {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.5;
+            letter-spacing: -0.01em;
+            margin: 2px 0;
+            word-spacing: 4px;
+        }
+
+        .timer-pad {
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 0.5px solid var(--hairline);
+            min-height: 230px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: manipulation;
+            margin-bottom: 12px;
+            padding: 24px 16px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .timer-display {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            transition: color 0.12s ease;
+        }
+
+        .timer-pad.holding .timer-display {
+            color: var(--sys-red);
+        }
+
+        .timer-pad.ready .timer-display {
+            color: var(--sys-green);
+        }
+
+        .timer-pad.running .timer-display {
+            color: var(--text-primary);
+        }
+
+        .timer-sub {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .stat-mini {
+            background: var(--bg-card);
+            border-radius: 13px;
+            padding: 9px 6px;
+            text-align: center;
+            border: 0.5px solid var(--hairline);
+        }
+
+        .stat-mini-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-mini-val {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .drill-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* ==========================================================================
+       QUIZ VIEW
+       ========================================================================== */
+        .quiz-stage {
+            background: var(--bg-card);
+            border-radius: 22px;
+            border: 0.5px solid var(--hairline);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 210px;
+            margin-bottom: 14px;
+            position: relative;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (min-width: 560px) {
+            .quiz-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .quiz-opt-btn {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--hairline);
+            padding: 14px 16px;
+            text-align: left;
+            transition: transform 0.14s var(--spring), border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .quiz-opt-btn:active {
+            transform: scale(0.98);
+        }
+
+        .quiz-opt-btn.correct {
+            border-color: var(--sys-green);
+            background: rgba(52, 199, 89, 0.12);
+        }
+
+        .quiz-opt-btn.wrong {
+            border-color: var(--sys-red);
+            background: rgba(255, 59, 48, 0.12);
+        }
+
+        /* ==========================================================================
+       STATS & PROGRESS RING
+       ========================================================================== */
+        .hero-stats {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .ring-wrap {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            flex-shrink: 0;
+        }
+
+        .ring-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: var(--segment-bg);
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: var(--sys-blue);
+            transition: width 0.4s var(--spring);
+        }
+
+        .progress-bar-fill.done {
+            background: var(--sys-green);
+        }
+
+        /* ==========================================================================
+       TOAST NOTIFICATION (LIQUID GLASS)
+       ========================================================================== */
+        .toast-container {
+            position: fixed;
+            top: calc(14px + var(--safe-top));
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            z-index: 200;
+            pointer-events: none;
+            transition: transform 0.32s var(--spring), opacity 0.25s ease;
+            opacity: 0;
+        }
+
+        .toast-container.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast-pill {
+            padding: 10px 16px;
+            border-radius: var(--radius-pill);
+            background: var(--glass-bg-strong);
+            -webkit-backdrop-filter: blur(28px) saturate(200%);
+            backdrop-filter: blur(28px) saturate(200%);
+            border: 0.5px solid var(--glass-outer-border);
+            box-shadow: var(--glass-shadow), var(--glass-inset);
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Utility */
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .flex-gap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .text-sec {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        .mt-12 {
+            margin-top: 12px;
+        }
+
+        .mb-12 {
+            margin-bottom: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastEl">
+        <div class="toast-pill" id="toastMsg">Gespeichert</div>
+    </div>
+
+    <!-- Top Liquid Glass Navigation Bar -->
+    <header class="top-bar" id="topBar">
+        <div class="top-bar-left">
+            <div class="sync-pill" id="syncPill" title="Cloud-Synchronisation">
+                <span class="sync-dot" id="syncDot"></span>
+                <span id="syncText">Lokal</span>
+            </div>
+        </div>
+        <div class="top-bar-title" id="topBarTitle">Bibliothek</div>
+        <div class="top-bar-right">
+            <button class="glass-icon-btn" id="quickThemeBtn" aria-label="Erscheinungsbild wechseln"
+                title="Hell / Dunkel wechseln">
+                <svg id="themeIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path
+                        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+                    </path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main App Area -->
+    <main class="app-main">
+
+        <!-- ====================================================================
+         TAB 1: BIBLIOTHEK
+         ==================================================================== -->
+        <section class="view-section active" id="view-library">
+            <div class="large-title-wrap">
+                <h1 class="large-title">Bibliothek</h1>
+                <span class="large-subtitle tabular" id="libCountLabel">0 / 57 gelernt</span>
+            </div>
+
+            <div class="ios-search-wrap">
+                <svg class="ios-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input type="text" class="ios-search" id="libSearch"
+                    placeholder="Suche nach OLL, Name, Kategorie oder Zügen">
+                <button class="ios-search-clear" id="libSearchClear" aria-label="Suche leeren">&times;</button>
+            </div>
+
+            <div class="segmented mb-12" id="libStatusFilter">
+                <button data-filter="all" class="active">Alle</button>
+                <button data-filter="new">Neu</button>
+                <button data-filter="learning">Lerne</button>
+                <button data-filter="learned">Gelernt</button>
+            </div>
+
+            <div class="lib-controls-row">
+                <div class="segmented" id="libSortToggle" style="width: 230px;">
+                    <button data-sort="academy" class="active">Cube Academy</button>
+                    <button data-sort="number">OLL 1–57</button>
+                </div>
+                <span class="text-sec tabular" id="libShownCount">57 Fälle</span>
+            </div>
+
+            <div class="pill-scroll" id="libCatPills"></div>
+
+            <div id="libListContainer"></div>
+        </section>
+
+        <!-- ====================================================================
+         TAB 2: DRILL (CSTIMER)
+         ==================================================================== -->
+        <section class="view-section" id="view-drill">
+            <div class="large-title-wrap">
+                <h1 class="large-title">Drill</h1>
+                <button class="btn btn-secondary btn-sm" id="drillFilterBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                    </svg>
+                    <span id="drillScopeLabel">Alle 57</span>
+                </button>
+            </div>
+
+            <div class="drill-scramble-card">
+                <div class="flex-between" style="margin-bottom: 4px;">
+                    <span class="text-sec" id="drillCaseMeta">OLL 27 · Sune</span>
+                    <div class="flex-gap">
+                        <button class="btn btn-secondary btn-sm" id="drillBlindBtn"
+                            style="height: 28px; padding: 0 10px; font-size: 12px;">Blind: Aus</button>
+                        <button class="btn btn-secondary btn-sm" id="drillNextBtn"
+                            style="height: 28px; padding: 0 10px; font-size: 12px;">Neu</button>
+                    </div>
+                </div>
+                <div class="drill-case-body" id="drillCaseBody">
+                    <button type="button" class="drill-case-visual" id="drillCaseVisual" title="Im 3D-Player öffnen"
+                        aria-label="Case im 3D-Player öffnen"></button>
+                    <div class="drill-scramble-info">
+                        <div class="drill-scramble-text mono" id="drillScramble">R U R' U R U2 R'</div>
+                        <div class="text-sec mono hidden" id="drillAlgReveal"
+                            style="margin-top: 6px; color: var(--sys-blue);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-pad" id="timerPad">
+                <div class="timer-display mono" id="timerDisplay">0.00</div>
+                <div class="timer-sub" id="timerHint">Gedrückt halten oder Leertaste</div>
+            </div>
+
+            <div class="drill-actions">
+                <button class="btn btn-secondary btn-sm" id="drillPlus2Btn">+2</button>
+                <button class="btn btn-secondary btn-sm" id="drillDnfBtn">DNF</button>
+                <button class="btn btn-secondary btn-sm" id="drillShowAlgBtn">Alg</button>
+                <button class="btn btn-danger btn-sm" id="drillDelLastBtn">Löschen</button>
+            </div>
+
+            <div class="stats-strip">
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Anzahl</div>
+                    <div class="stat-mini-val mono" id="statCount">0</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Best</div>
+                    <div class="stat-mini-val mono" id="statBest">-</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Mean</div>
+                    <div class="stat-mini-val mono" id="statMean">-</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Ao5</div>
+                    <div class="stat-mini-val mono" id="statAo5">-</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Ao12</div>
+                    <div class="stat-mini-val mono" id="statAo12">-</div>
+                </div>
+            </div>
+
+            <div class="ios-list">
+                <div class="ios-row tappable" id="toggleTimesListBtn">
+                    <span style="font-weight: 600;">Session-Zeiten</span>
+                    <div class="flex-gap">
+                        <span class="text-sec" id="sessionResetLink"
+                            style="color: var(--sys-red); font-weight: 500; padding: 4px 8px;">Zurücksetzen</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            style="color: var(--text-tertiary);">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div id="drillTimesList" class="hidden" style="max-height: 240px; overflow-y: auto;"></div>
+            </div>
+        </section>
+
+        <!-- ====================================================================
+         TAB 3: QUIZ (STANDARD & PRO 2-SIDED)
+         ==================================================================== -->
+        <section class="view-section" id="view-quiz">
+            <div class="large-title-wrap">
+                <h1 class="large-title">Quiz</h1>
+                <span class="large-subtitle tabular" id="quizScoreLabel">Serie: 0 · 0%</span>
+            </div>
+
+            <div class="segmented mb-12" id="quizModeToggle">
+                <button data-mode="standard" class="active">Standard (Top)</button>
+                <button data-mode="pro2sided">Pro 2-Sided</button>
+            </div>
+
+            <div class="ios-card" style="padding: 12px 14px;">
+                <div class="flex-between">
+                    <div class="flex-gap">
+                        <select class="ios-select" id="quizScopeSelect"
+                            style="width: auto; padding: 6px 10px; font-size: 13px;">
+                            <option value="all">Alle 57 Fälle</option>
+                            <option value="learned">Nur Gelernte</option>
+                            <option value="learning">Nur Lerne ich</option>
+                        </select>
+                    </div>
+                    <label class="flex-gap" style="font-size: 13px; color: var(--text-secondary);">
+                        <span>Zufälliges AUF</span>
+                        <span class="ios-switch" style="transform: scale(0.85);">
+                            <input type="checkbox" id="quizAufToggle" checked>
+                            <span class="ios-switch-track"></span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="quiz-stage" id="quizStage"></div>
+
+            <div class="quiz-options" id="quizOptions"></div>
+
+            <div id="quizFeedbackBar" class="ios-card hidden" style="padding: 12px 14px;">
+                <div class="flex-between">
+                    <span id="quizFeedbackText" style="font-weight: 600; font-size: 14px;"></span>
+                    <div class="flex-gap">
+                        <button class="btn btn-secondary btn-sm hidden" id="quizOpen3dBtn">Im 3D-Player</button>
+                        <button class="btn btn-primary btn-sm" id="quizNextBtn">Weiter</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================================================================
+         TAB 4: STATISTIK & FORTSCHRITT
+         ==================================================================== -->
+        <section class="view-section" id="view-stats">
+            <div class="large-title-wrap">
+                <h1 class="large-title">Statistik</h1>
+                <span class="large-subtitle" id="statsRankBadge">Anfänger</span>
+            </div>
+
+            <div class="ios-card">
+                <div class="hero-stats">
+                    <div class="ring-wrap">
+                        <svg width="96" height="96" viewBox="0 0 96 96">
+                            <circle cx="48" cy="48" r="40" fill="none" stroke="var(--segment-bg)" stroke-width="8">
+                            </circle>
+                            <circle id="progressRingCircle" cx="48" cy="48" r="40" fill="none" stroke="var(--sys-green)"
+                                stroke-width="8" stroke-linecap="round" stroke-dasharray="251.33"
+                                stroke-dashoffset="251.33" transform="rotate(-90 48 48)"
+                                style="transition: stroke-dashoffset 0.5s var(--spring);"></circle>
+                        </svg>
+                        <div class="ring-center">
+                            <span class="tabular" id="statsLearnedBig"
+                                style="font-size: 22px; font-weight: 700;">0</span>
+                            <span class="text-sec" style="font-size: 11px;">von 57</span>
+                        </div>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 18px; font-weight: 700; margin-bottom: 4px;" id="statsRankTitle">Anfänger
+                        </div>
+                        <div class="text-sec" id="statsLearningSub">0 in Arbeit · 57 offen</div>
+                        <div class="flex-gap mt-8" style="font-size: 13px; font-weight: 600; color: var(--sys-orange);">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z">
+                                </path>
+                            </svg>
+                            <span id="statsStreakText">0 Tage Serie</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ios-list-header">Drill-Übersicht</div>
+            <div class="stats-strip" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Solves</div>
+                    <div class="stat-mini-val mono" id="overviewSolves">0</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Best</div>
+                    <div class="stat-mini-val mono" id="overviewBest">-</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Ao5</div>
+                    <div class="stat-mini-val mono" id="overviewAo5">-</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-label">Mean</div>
+                    <div class="stat-mini-val mono" id="overviewMean">-</div>
+                </div>
+            </div>
+
+            <div class="ios-list-header">Cube Academy Kategorien</div>
+            <div class="ios-list" id="statsCategoryList"></div>
+
+            <div class="ios-list-header">Backup & Daten</div>
+            <div class="ios-list">
+                <div class="ios-row tappable" id="exportJsonBtn">
+                    <span>Backup als JSON exportieren</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sys-blue)"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </div>
+                <div class="ios-row tappable" id="importJsonBtn">
+                    <span>Backup aus JSON wiederherstellen</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sys-blue)"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </div>
+            </div>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+        </section>
+
+        <!-- ====================================================================
+         TAB 5: ACCOUNT & EINSTELLUNGEN
+         ==================================================================== -->
+        <section class="view-section" id="view-account">
+            <div class="large-title-wrap">
+                <h1 class="large-title">Account</h1>
+            </div>
+
+            <!-- Logged Out Card -->
+            <div class="ios-card" id="authLoggedOutCard">
+                <div style="font-size: 17px; font-weight: 700; margin-bottom: 4px;">Cloud-Synchronisation</div>
+                <div class="text-sec mb-12">Melde dich an, um Lernstatus, Notizen, eigene Algorithmen und Drill-Zeiten
+                    geräteübergreifend zu synchronisieren.</div>
+
+                <div class="segmented mb-12" id="authModeToggle">
+                    <button data-auth="login" class="active">Anmelden</button>
+                    <button data-auth="register">Registrieren</button>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <input type="email" class="ios-input" id="authEmail" placeholder="E-Mail-Adresse"
+                        autocomplete="email">
+                    <input type="password" class="ios-input" id="authPassword" placeholder="Passwort (mind. 6 Zeichen)"
+                        autocomplete="current-password">
+                    <button class="btn btn-primary btn-full" id="authSubmitBtn">Anmelden</button>
+                    <button class="btn btn-secondary btn-full btn-sm" id="authResetPwBtn">Passwort zurücksetzen</button>
+                </div>
+            </div>
+
+            <!-- Logged In Card -->
+            <div class="ios-list hidden" id="authLoggedInCard">
+                <div class="ios-row">
+                    <div>
+                        <div style="font-weight: 600;" id="accountEmailDisplay">nutzer@example.com</div>
+                        <div class="text-sec" id="accountSyncDetail">Mit Cloud Firestore synchronisiert</div>
+                    </div>
+                    <span class="status-badge status-learned">Aktiv</span>
+                </div>
+                <div class="ios-row tappable" id="forceSyncBtn">
+                    <span style="color: var(--sys-blue); font-weight: 500;">Jetzt synchronisieren</span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--sys-blue)"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                </div>
+                <div class="ios-row tappable" id="logoutBtn">
+                    <span style="color: var(--sys-red); font-weight: 500;">Abmelden</span>
+                </div>
+            </div>
+
+            <div class="ios-list-header">Erscheinungsbild & Verhalten</div>
+            <div class="ios-list">
+                <div class="ios-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+                    <span style="font-weight: 500;">Design</span>
+                    <div class="segmented" id="settingThemeSeg">
+                        <button data-val="system">System</button>
+                        <button data-val="light">Hell</button>
+                        <button data-val="dark">Dunkel</button>
+                    </div>
+                </div>
+                <div class="ios-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+                    <span style="font-weight: 500;">Standard-Sortierung</span>
+                    <div class="segmented" id="settingSortSeg">
+                        <button data-val="academy">Cube Academy</button>
+                        <button data-val="number">OLL 1–57</button>
+                    </div>
+                </div>
+                <div class="ios-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+                    <span style="font-weight: 500;">Timer-Haltezeit</span>
+                    <div class="segmented" id="settingHoldSeg">
+                        <button data-val="300">0,30 s (Schnell)</button>
+                        <button data-val="550">0,55 s (WCA)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Liquid Glass Bottom Tab Bar -->
+    <nav class="tab-bar-container" aria-label="Hauptnavigation">
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="library">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+                <span class="tab-label">Bibliothek</span>
+            </button>
+            <button class="tab-btn" data-tab="drill">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="13" r="8"></circle>
+                    <path d="M12 9v4l2 2"></path>
+                    <path d="M9 2h6"></path>
+                </svg>
+                <span class="tab-label">Drill</span>
+            </button>
+            <button class="tab-btn" data-tab="quiz">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                    </path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span class="tab-label">Quiz</span>
+            </button>
+            <button class="tab-btn" data-tab="stats">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span class="tab-label">Statistik</span>
+            </button>
+            <button class="tab-btn" data-tab="account">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span class="tab-label">Account</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ======================================================================
+       BOTTOM SHEET: CASE DETAIL & MECHANICAL 27-CUBIE 3D PLAYER
+       ====================================================================== -->
+    <div class="sheet-backdrop" id="detailBackdrop"></div>
+    <div class="bottom-sheet" id="detailSheet" role="dialog" aria-modal="true">
+        <div class="sheet-handle-wrap">
+            <div class="sheet-handle"></div>
+        </div>
+        <div class="sheet-header">
+            <div>
+                <div class="sheet-title" id="detailTitle">OLL 27 · Sune</div>
+                <div class="sheet-subtitle" id="detailCategory">OCLL / Alle Kanten orientiert</div>
+            </div>
+            <button class="sheet-close" id="detailCloseBtn" aria-label="Schließen">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="sheet-body">
+            <!-- Interactive Mechanical 27-Cubie 3D Cube -->
+            <div class="cube-stage" id="cubeStage">
+                <button type="button" class="cube-cam-reset" id="cubeCamResetBtn" title="Kamera zurücksetzen">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>Ansicht</span>
+                </button>
+                <div class="cube-3d" id="cube3d">
+                    <div class="cube-pivot" id="cubePivot"></div>
+                </div>
+                <div class="cube-hint">Ziehen zum Drehen · Doppeltipp = Reset</div>
+            </div>
+
+            <!-- Move Sequence Pills -->
+            <div class="move-pills mono" id="playerMovePills"></div>
+
+            <!-- Step-by-Step Controls -->
+            <div class="player-controls">
+                <div class="player-btn-group">
+                    <button class="player-icon-btn" id="pResetBtn" title="Zurücksetzen">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                    </button>
+                    <button class="player-icon-btn" id="pPrevBtn" title="Schritt zurück">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                            <line x1="5" y1="19" x2="5" y2="5"></line>
+                        </svg>
+                    </button>
+                    <button class="player-icon-btn play-main" id="pPlayBtn" title="Abspielen / Pause">
+                        <svg id="pPlayIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                        </svg>
+                    </button>
+                    <button class="player-icon-btn" id="pNextBtn" title="Schritt vorwärts">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                            <line x1="19" y1="5" x2="19" y2="19"></line>
+                        </svg>
+                    </button>
+                </div>
+                <button class="btn btn-secondary btn-sm mono" id="pSpeedBtn">1.0x</button>
+            </div>
+
+            <!-- Status Segmented Control -->
+            <div class="segmented mb-12" id="detailStatusSeg">
+                <button data-status="new">Neu</button>
+                <button data-status="learning">Lerne</button>
+                <button data-status="learned">Gelernt</button>
+            </div>
+
+            <!-- Recognition & Setup -->
+            <div class="ios-card" style="padding: 12px 14px;">
+                <div class="text-sec" style="font-weight: 600; margin-bottom: 4px;">Erkennung</div>
+                <div id="detailHint" style="font-size: 14px; margin-bottom: 10px;"></div>
+                <div class="flex-between">
+                    <div style="min-width: 0;">
+                        <div class="text-sec" style="font-weight: 600;">Setup (Inverse)</div>
+                        <div class="mono" id="detailSetup"
+                            style="font-size: 13px; margin-top: 2px; word-break: break-word;"></div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="copySetupBtn">Kopieren</button>
+                </div>
+            </div>
+
+            <!-- Custom Algorithm & Notes -->
+            <div class="ios-card" style="padding: 12px 14px;">
+                <div class="text-sec" style="font-weight: 600; margin-bottom: 6px;">Eigener Algorithmus (optional)</div>
+                <input type="text" class="ios-input mono mb-12" id="detailCustomAlg"
+                    placeholder="Standard-Algorithmus verwenden">
+                <div class="text-sec" style="font-weight: 600; margin-bottom: 6px;">Persönliche Notizen</div>
+                <textarea class="ios-textarea" id="detailNotes" placeholder="Fingertricks, Merkhilfe..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+       BOTTOM SHEET: DRILL FILTER
+       ====================================================================== -->
+    <div class="sheet-backdrop" id="drillFilterBackdrop"></div>
+    <div class="bottom-sheet" id="drillFilterSheet" role="dialog" aria-modal="true">
+        <div class="sheet-handle-wrap">
+            <div class="sheet-handle"></div>
+        </div>
+        <div class="sheet-header">
+            <div class="sheet-title">Drill-Auswahl</div>
+            <button class="sheet-close" id="drillFilterCloseBtn" aria-label="Schließen">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="sheet-body">
+            <div class="segmented mb-12" id="drillScopeSeg">
+                <button data-scope="all" class="active">Alle 57</button>
+                <button data-scope="learned">Gelernte</button>
+                <button data-scope="learning">Lerne ich</button>
+                <button data-scope="category">Kategorien</button>
+            </div>
+
+            <div class="ios-list mb-12">
+                <div class="ios-row">
+                    <span>Zufälliges AUF (U / U' / U2)</span>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="drillAufToggle" checked>
+                        <span class="ios-switch-track"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="drillCategoryPicker" class="hidden">
+                <div class="ios-list-header">Kategorien wählen</div>
+                <div class="ios-list" id="drillCatList"></div>
+            </div>
+
+            <button class="btn btn-primary btn-full mt-12" id="drillFilterApplyBtn">Übernehmen</button>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+       MAIN APPLICATION MODULE (FIREBASE v10 + 3x3x3 ENGINE + 27-CUBIE ANIMATOR)
+       ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendPasswordResetEmail,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ========================================================================
+        // 1. FIREBASE INITIALIZATION
+        // ========================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBY1nUKWKAp0yIfxL5zD_EKDg-d5iif8sw",
+            authDomain: "oll-trainer-f10ac.firebaseapp.com",
+            projectId: "oll-trainer-f10ac",
+            storageBucket: "oll-trainer-f10ac.firebasestorage.app",
+            messagingSenderId: "699731130931",
+            appId: "1:699731130931:web:5b81e3eece5edacf854146"
+        };
+
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (e) {
+            console.warn("Firebase Init Warnung (Offline-Modus aktiv):", e);
+        }
+
+        // ========================================================================
+        // 2. MATHEMATICALLY EXACT 3x3x3 CUBE ENGINE (54 STICKERS)
+        // ========================================================================
+        class Cube3x3 {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                // CFOP OLL orientation: U=Yellow, D=White, F=Green, B=Blue, R=Red, L=Orange
+                this.f = {
+                    U: Array(9).fill('U'),
+                    D: Array(9).fill('D'),
+                    F: Array(9).fill('F'),
+                    B: Array(9).fill('B'),
+                    R: Array(9).fill('R'),
+                    L: Array(9).fill('L')
+                };
+            }
+
+            clone() {
+                const c = new Cube3x3();
+                for (const k of ['U', 'D', 'F', 'B', 'R', 'L']) c.f[k] = [...this.f[k]];
+                return c;
+            }
+
+            rotFaceCW(face) {
+                const a = this.f[face];
+                this.f[face] = [a[6], a[3], a[0], a[7], a[4], a[1], a[8], a[5], a[2]];
+            }
+
+            cycle4(s1, s2, s3, s4) {
+                const tmp = s1[1].map(i => this.f[s1[0]][i]);
+                for (let k = 0; k < 3; k++) this.f[s1[0]][s1[1][k]] = this.f[s2[0]][s2[1][k]];
+                for (let k = 0; k < 3; k++) this.f[s2[0]][s2[1][k]] = this.f[s3[0]][s3[1][k]];
+                for (let k = 0; k < 3; k++) this.f[s3[0]][s3[1][k]] = this.f[s4[0]][s4[1][k]];
+                for (let k = 0; k < 3; k++) this.f[s4[0]][s4[1][k]] = tmp[k];
+            }
+
+            moveBasic(m) {
+                switch (m) {
+                    case 'U':
+                        this.rotFaceCW('U');
+                        this.cycle4(['F', [0, 1, 2]], ['R', [0, 1, 2]], ['B', [0, 1, 2]], ['L', [0, 1, 2]]);
+                        break;
+                    case 'D':
+                        this.rotFaceCW('D');
+                        this.cycle4(['F', [6, 7, 8]], ['L', [6, 7, 8]], ['B', [6, 7, 8]], ['R', [6, 7, 8]]);
+                        break;
+                    case 'R':
+                        this.rotFaceCW('R');
+                        this.cycle4(['U', [2, 5, 8]], ['F', [2, 5, 8]], ['D', [2, 5, 8]], ['B', [6, 3, 0]]);
+                        break;
+                    case 'L':
+                        this.rotFaceCW('L');
+                        this.cycle4(['U', [0, 3, 6]], ['B', [8, 5, 2]], ['D', [0, 3, 6]], ['F', [0, 3, 6]]);
+                        break;
+                    case 'F':
+                        this.rotFaceCW('F');
+                        this.cycle4(['U', [6, 7, 8]], ['L', [8, 5, 2]], ['D', [2, 1, 0]], ['R', [0, 3, 6]]);
+                        break;
+                    case 'B':
+                        this.rotFaceCW('B');
+                        this.cycle4(['U', [2, 1, 0]], ['R', [8, 5, 2]], ['D', [6, 7, 8]], ['L', [0, 3, 6]]);
+                        break;
+                    case 'M':
+                        this.cycle4(['U', [1, 4, 7]], ['B', [7, 4, 1]], ['D', [1, 4, 7]], ['F', [1, 4, 7]]);
+                        break;
+                    case 'E':
+                        this.cycle4(['F', [3, 4, 5]], ['L', [3, 4, 5]], ['B', [3, 4, 5]], ['R', [3, 4, 5]]);
+                        break;
+                    case 'S':
+                        this.cycle4(['U', [3, 4, 5]], ['L', [7, 4, 1]], ['D', [5, 4, 3]], ['R', [1, 4, 7]]);
+                        break;
+                    case 'r': case 'Rw':
+                        this.moveBasic('R'); this.moveTimes('M', 3);
+                        break;
+                    case 'l': case 'Lw':
+                        this.moveBasic('L'); this.moveBasic('M');
+                        break;
+                    case 'u': case 'Uw':
+                        this.moveBasic('U'); this.moveTimes('E', 3);
+                        break;
+                    case 'd': case 'Dw':
+                        this.moveBasic('D'); this.moveBasic('E');
+                        break;
+                    case 'f': case 'Fw':
+                        this.moveBasic('F'); this.moveBasic('S');
+                        break;
+                    case 'b': case 'Bw':
+                        this.moveBasic('B'); this.moveTimes('S', 3);
+                        break;
+                    case 'x':
+                        this.moveBasic('R'); this.moveTimes('M', 3); this.moveTimes('L', 3);
+                        break;
+                    case 'y':
+                        this.moveBasic('U'); this.moveTimes('E', 3); this.moveTimes('D', 3);
+                        break;
+                    case 'z':
+                        this.moveBasic('F'); this.moveBasic('S'); this.moveTimes('B', 3);
+                        break;
+                }
+            }
+
+            moveTimes(base, times) {
+                for (let i = 0; i < times; i++) this.moveBasic(base);
+            }
+
+            applyMove(token) {
+                const clean = token.replace(/[()]/g, '').trim();
+                if (!clean) return;
+                const match = clean.match(/^([UDLRFBMESrludfbxyz]|[UDLRFB]w)(2'|2|')?$/);
+                if (!match) return;
+                const base = match[1];
+                const mod = match[2] || '';
+                const times = mod.startsWith('2') ? 2 : (mod === "'" ? 3 : 1);
+                this.moveTimes(base, times);
+            }
+
+            applyAlg(algStr) {
+                const tokens = parseAlg(algStr);
+                for (const t of tokens) this.applyMove(t);
+            }
+        }
+
+        function parseAlg(algStr) {
+            if (!algStr) return [];
+            return algStr
+                .replace(/[()\[\]]/g, ' ')
+                .split(/\s+/)
+                .map(s => s.trim())
+                .filter(s => /^([UDLRFBMESrludfbxyz]|[UDLRFB]w)(2'|2|')?$/.test(s));
+        }
+
+        function invertMove(t) {
+            if (t.endsWith("2'")) return t.slice(0, -1);
+            if (t.endsWith("2")) return t + "'";
+            if (t.endsWith("'")) return t.slice(0, -1);
+            return t + "'";
+        }
+
+        function invertAlg(algStr) {
+            const tokens = parseAlg(algStr);
+            return tokens.reverse().map(t => {
+                if (t.endsWith("2") || t.endsWith("2'")) return t.replace("'", "");
+                if (t.endsWith("'")) return t.slice(0, -1);
+                return t + "'";
+            }).join(' ');
+        }
+
+        function getOllStartCube(algStr, auf = '') {
+            const cube = new Cube3x3();
+            cube.applyAlg(invertAlg(algStr));
+            if (auf) cube.applyMove(auf);
+            return cube;
+        }
+
+        // ========================================================================
+        // 3. ALL 57 OLL CASES (CUBE ACADEMY 15 CATEGORIES)
+        // ========================================================================
+        const CATEGORIES = [
+            { id: 'ocll', name: 'OCLL / Alle Kanten orientiert', nums: [27, 26, 21, 22, 23, 24, 25] },
+            { id: 't-shapes', name: 'T-Shapes', nums: [33, 45] },
+            { id: 'squares', name: 'Squares', nums: [5, 6] },
+            { id: 'c-shapes', name: 'C-Shapes', nums: [34, 46] },
+            { id: 'w-shapes', name: 'W-Shapes', nums: [36, 38] },
+            { id: 'corners', name: 'Ecken korrekt / Kanten', nums: [28, 57] },
+            { id: 'p-shapes', name: 'P-Shapes', nums: [31, 32, 43, 44] },
+            { id: 'i-shapes', name: 'I-Shapes', nums: [51, 52, 55, 56] },
+            { id: 'fish', name: 'Fish Shapes', nums: [9, 10, 35, 37] },
+            { id: 'knight', name: 'Knight Move Shapes', nums: [13, 14, 15, 16] },
+            { id: 'awkward', name: 'Awkward Shapes', nums: [29, 30, 41, 42] },
+            { id: 'small-l', name: 'Small L-Shapes', nums: [47, 48, 49, 50, 53, 54] },
+            { id: 'big-bolt', name: 'Big Lightning Bolts', nums: [39, 40] },
+            { id: 'small-bolt', name: 'Small Lightning Bolts', nums: [7, 8, 11, 12] },
+            { id: 'dot', name: 'Dot Shapes', nums: [1, 2, 3, 4, 17, 18, 19, 20] }
+        ];
+
+        const OLL_RAW = {
+            1: { name: "Runway", alg: "R U2 R2 F R F' U2 R' F R F'", hint: "Kein Kanten-Sticker oben, zwei 3er-Balken links und rechts." },
+            2: { name: "Zamboni", alg: "F R U R' U' F' f R U R' U' f'", hint: "Kein Kanten-Sticker oben, 3er-Balken links, 2er-Balken vorn/hinten." },
+            3: { name: "Anti-Nazi / Pinwheel L", alg: "f R U R' U' f' U' F R U R' U' F'", hint: "Nur eine Ecke oben (hinten links), gelbe Sticker zeigen im Uhrzeigersinn." },
+            4: { name: "Pinwheel R", alg: "f R U R' U' f' U F R U R' U' F'", hint: "Nur eine Ecke oben (hinten rechts), gelbe Sticker gegen Uhrzeigersinn." },
+            5: { name: "Right Back Wide Sune", alg: "r' U2 R U R' U r", hint: "2x2-Block hinten rechts, eine Ecke zeigt nach vorn." },
+            6: { name: "Right Front Wide Sune", alg: "r U2 R' U' R U' r'", hint: "2x2-Block vorn rechts, eine Ecke zeigt nach hinten." },
+            7: { name: "Wide Sune", alg: "r U R' U R U2 r'", hint: "Kleiner Blitz links, 2er-Balken hinten rechts." },
+            8: { name: "Left Wide Sune", alg: "l' U' L U' L' U2 l", hint: "Kleiner Blitz rechts, 2er-Balken hinten links." },
+            9: { name: "Kite", alg: "R U R' U' R' F R2 U R' U' F'", hint: "Fisch-Form, vordere rechte Ecke zeigt nach rechts." },
+            10: { name: "Anti-Kite", alg: "R U R' U R' F R F' R U2 R'", hint: "Fisch-Form, gespiegelt zu OLL 9." },
+            11: { name: "Downstairs", alg: "r' R2 U R' U R U2 R' U M'", hint: "Kleiner Blitz mit Ecke vorn links." },
+            12: { name: "Upstairs", alg: "M' R' U' R U' R' U2 R U' M", hint: "Kleiner Blitz mit Ecke hinten links." },
+            13: { name: "Gun", alg: "f R U R2 U' R' U R U' f'", hint: "Springer-Form, 3er-Balken vorn links." },
+            14: { name: "Anti-Gun", alg: "R' F R U R' F' R F U' F'", hint: "Springer-Form, 3er-Balken vorn rechts." },
+            15: { name: "Squeegee", alg: "r' U' r R' U' R U r' U r", hint: "Springer-Form, Ecke hinten rechts." },
+            16: { name: "Anti-Squeegee", alg: "r U r' R U R' U' r U' r'", hint: "Springer-Form, Ecke vorn rechts." },
+            17: { name: "Slash", alg: "R U R' U R' F R F' U2 R' F R F'", hint: "Diagonale aus 3 Stickern (vorn links bis hinten rechts)." },
+            18: { name: "Crown", alg: "r U R' U R U2 r2 U' R U' R' U2 r", hint: "Zwei benachbarte Ecken hinten, 3er-Balken vorn." },
+            19: { name: "Bunny", alg: "r' R U R U R' U' M' R' F R F'", hint: "Zwei benachbarte Ecken hinten, Headlights vorn." },
+            20: { name: "X / Checkers", alg: "r U R' U' M2 U R U' R' U' M'", hint: "Alle 4 Ecken orientiert, keine Kanten oben." },
+            21: { name: "H / Cross", alg: "R U2 R' U' R U R' U' R U' R'", hint: "Kreuz oben, zwei Headlights vorn und hinten." },
+            22: { name: "Pi / Bruno", alg: "R U2 R2 U' R2 U' R2 U2 R", hint: "Kreuz oben, Headlights links, zwei einzelne rechts." },
+            23: { name: "Headlights", alg: "R2 D' R U2 R' D R U2 R", hint: "Kreuz + 2 Ecken hinten, Headlights vorn." },
+            24: { name: "Chameleon / T", alg: "r U R' U' r' F R F'", hint: "Kreuz + 2 Ecken rechts, zwei Ecken zeigen vorn/hinten." },
+            25: { name: "Bowtie / L", alg: "F' r U R' U' r' F R", hint: "Kreuz + 2 diagonale Ecken." },
+            26: { name: "Anti-Sune", alg: "R U2 R' U' R U' R'", hint: "Kreuz + Ecke hinten rechts, gelb zeigt nach rechts." },
+            27: { name: "Sune", alg: "R U R' U R U2 R'", hint: "Kreuz + Ecke vorn links, gelb zeigt nach vorn." },
+            28: { name: "Stealth / Arrow", alg: "r U R' U' M U R U' R'", hint: "Alle 4 Ecken + 2 benachbarte Kanten orientiert." },
+            29: { name: "Spotted Chameleon", alg: "R U R' U' R U' R' F' U' F R U R'", hint: "Awkward Shape mit Headlights links." },
+            30: { name: "Anti-Spotted Chameleon", alg: "F U R U2 R' U' R U2 R' U' F'", hint: "Awkward Shape mit Headlights vorn." },
+            31: { name: "Couch", alg: "R' U' F U R U' R' F' R", hint: "P-Form rechts, kein 3er-Balken." },
+            32: { name: "Anti-Couch", alg: "S R U R' U' R' F R f'", hint: "P-Form links, kein 3er-Balken." },
+            33: { name: "Key / T", alg: "R U R' U' R' F R F'", hint: "T-Form, zwei 2er-Balken vorn und hinten." },
+            34: { name: "City", alg: "R U R2 U' R' F R U R U' F'", hint: "C-Form, Headlights hinten." },
+            35: { name: "Fish Salad", alg: "R U2 R2 F R F' R U2 R'", hint: "Fisch-Form mit 2er-Balken hinten rechts." },
+            36: { name: "Sea Mew", alg: "L' U' L U' L' U L U L F' L' F", hint: "W-Form, Ecke zeigt nach vorn rechts." },
+            37: { name: "Mounted Fish", alg: "F R' F' R U R U' R'", hint: "Fisch-Form, zwei benachbarte Seiten-Sticker." },
+            38: { name: "Mario", alg: "R U R' U R U' R' U' R' F R F'", hint: "W-Form, gespiegelt zu OLL 36." },
+            39: { name: "Fung", alg: "L F' L' U' L U F U' L'", hint: "Großer Blitz, 3er-Balken vorn." },
+            40: { name: "Anti-Fung", alg: "R' F R U R' U' F' U R", hint: "Großer Blitz, 3er-Balken hinten." },
+            41: { name: "Awkward Fish", alg: "R U R' U R U2 R' F R U R' U' F'", hint: "Awkward Shape, Headlights hinten." },
+            42: { name: "Lefty Awkward Fish", alg: "R' U' R U' R' U2 R F R U R' U' F'", hint: "Awkward Shape, Headlights vorn." },
+            43: { name: "Anti-P", alg: "f' L' U' L U f", hint: "P-Form mit 3er-Balken rechts." },
+            44: { name: "P", alg: "f R U R' U' f'", hint: "P-Form mit 3er-Balken links." },
+            45: { name: "Suit Up / T", alg: "F R U R' U' F'", hint: "T-Form mit 3er-Balken links." },
+            46: { name: "Seein' Headlights", alg: "R' U' R' F R F' U R", hint: "C-Form mit 3er-Balken rechts." },
+            47: { name: "Anti-Breakneck", alg: "F' L' U' L U L' U' L U F", hint: "Kleines L, 3er-Balken rechts." },
+            48: { name: "Breakneck", alg: "F R U R' U' R U R' U' F'", hint: "Kleines L, 3er-Balken links." },
+            49: { name: "Right Back Squeezy", alg: "r U' r2 U r2 U r2 U' r", hint: "Kleines L, 3er-Balken rechts, Headlights vorn." },
+            50: { name: "Right Front Squeezy", alg: "r' U r2 U' r2 U' r2 U r'", hint: "Kleines L, 3er-Balken rechts, Headlights hinten." },
+            51: { name: "Bottlecap", alg: "f R U R' U' R U R' U' f'", hint: "I-Form, Headlights vorn und hinten, 3er-Balken links." },
+            52: { name: "Rice Cooker", alg: "R U R' U R U' B U' B' R'", hint: "I-Form, 3er-Balken rechts." },
+            53: { name: "Frying Pan", alg: "r' U2 R U R' U' R U R' U r", hint: "Kleines L, 3er-Balken links, 2er-Balken vorn." },
+            54: { name: "Anti-Frying Pan", alg: "r U2 R' U' R U R' U' R U' r'", hint: "Kleines L, 3er-Balken links, 2er-Balken hinten." },
+            55: { name: "Highway", alg: "R' F R U R U' R2 F' R2 U' R' U R U R'", hint: "I-Form mit zwei 3er-Balken links und rechts." },
+            56: { name: "Streetlights", alg: "r U r' U R U' R' U R U' R' r U' r'", hint: "I-Form mit zwei Headlights links und rechts." },
+            57: { name: "Mummy / H", alg: "R U R' U' M' U R U' r'", hint: "Alle 4 Ecken + 2 gegenüberliegende Kanten orientiert." }
+        };
+
+        const OLL_CASES = [];
+        const OLL_BY_NUM = {};
+        CATEGORIES.forEach((cat, catIdx) => {
+            cat.nums.forEach((num, idxInCat) => {
+                const raw = OLL_RAW[num];
+                const obj = {
+                    num,
+                    name: raw.name,
+                    alg: raw.alg,
+                    hint: raw.hint,
+                    categoryId: cat.id,
+                    categoryName: cat.name,
+                    academyOrder: catIdx * 100 + idxInCat
+                };
+                OLL_CASES.push(obj);
+                OLL_BY_NUM[num] = obj;
+            });
+        });
+
+        // ========================================================================
+        // 4. SVG RENDERERS (2D TOP-DOWN & PRO 2-SIDED ISOMETRIC)
+        // ========================================================================
+        function renderTopDownSVG(cube, size = 58) {
+            const U = cube.f.U;
+            const B = cube.f.B;
+            const F = cube.f.F;
+            const L = cube.f.L;
+            const R = cube.f.R;
+            const yCol = 'var(--sys-yellow)';
+            const offCol = 'var(--c-off)';
+
+            let svg = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">`;
+            svg += `<rect x="11" y="11" width="78" height="78" rx="10" fill="var(--c-core)"/>`;
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const isY = U[r * 3 + c] === 'U';
+                    const x = 15 + c * 24;
+                    const y = 15 + r * 24;
+                    svg += `<rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="${isY ? yCol : offCol}"/>`;
+                }
+            }
+            const bIdx = [2, 1, 0];
+            const fIdx = [0, 1, 2];
+            const lIdx = [0, 1, 2];
+            const rIdx = [2, 1, 0];
+            for (let i = 0; i < 3; i++) {
+                const pos = 17 + i * 24;
+                if (B[bIdx[i]] === 'U') svg += `<rect x="${pos}" y="3" width="18" height="6" rx="2.5" fill="${yCol}"/>`;
+                if (F[fIdx[i]] === 'U') svg += `<rect x="${pos}" y="91" width="18" height="6" rx="2.5" fill="${yCol}"/>`;
+                if (L[lIdx[i]] === 'U') svg += `<rect x="3" y="${pos}" width="6" height="18" rx="2.5" fill="${yCol}"/>`;
+                if (R[rIdx[i]] === 'U') svg += `<rect x="91" y="${pos}" width="6" height="18" rx="2.5" fill="${yCol}"/>`;
+            }
+            svg += `</svg>`;
+            return svg;
+        }
+
+        function renderPro2SidedSVG(cube, size = 180) {
+            const colorMap = {
+                U: 'var(--c-U)', D: 'var(--c-D)', F: 'var(--c-F)',
+                B: 'var(--c-B)', R: 'var(--c-R)', L: 'var(--c-L)'
+            };
+            const cx = 100, cy = 96;
+            const dx = 22, dy = 12.7, dz = 25;
+
+            function iso(x, y, z) {
+                const px = cx + (x - y) * dx;
+                const py = cy + (x + y) * dy - z * dz;
+                return `${px.toFixed(1)},${py.toFixed(1)}`;
+            }
+
+            let svg = `<svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">`;
+            svg += `<polygon points="${iso(0, 0, 3)} ${iso(3, 0, 3)} ${iso(3, 3, 3)} ${iso(0, 3, 3)}" fill="var(--c-core)"/>`;
+            svg += `<polygon points="${iso(0, 3, 3)} ${iso(3, 3, 3)} ${iso(3, 3, 0)} ${iso(0, 3, 0)}" fill="var(--c-core)"/>`;
+            svg += `<polygon points="${iso(3, 0, 3)} ${iso(3, 3, 3)} ${iso(3, 3, 0)} ${iso(3, 0, 0)}" fill="var(--c-core)"/>`;
+
+            const pad = 0.08;
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const st = cube.f.U[r * 3 + c];
+                    const fill = st === 'U' ? colorMap.U : 'var(--c-off)';
+                    const pts = [
+                        iso(c + pad, r + pad, 3),
+                        iso(c + 1 - pad, r + pad, 3),
+                        iso(c + 1 - pad, r + 1 - pad, 3),
+                        iso(c + pad, r + 1 - pad, 3)
+                    ].join(' ');
+                    svg += `<polygon points="${pts}" fill="${fill}" stroke="var(--c-core)" stroke-width="1.2" stroke-linejoin="round"/>`;
+                }
+            }
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const st = cube.f.F[r * 3 + c];
+                    const fill = r === 0 ? (st === 'U' ? colorMap.U : colorMap[st]) : colorMap[st];
+                    const zTop = 3 - r - pad, zBot = 2 - r + pad;
+                    const pts = [
+                        iso(c + pad, 3, zTop),
+                        iso(c + 1 - pad, 3, zTop),
+                        iso(c + 1 - pad, 3, zBot),
+                        iso(c + pad, 3, zBot)
+                    ].join(' ');
+                    svg += `<polygon points="${pts}" fill="${fill}" stroke="var(--c-core)" stroke-width="1.2" stroke-linejoin="round"/>`;
+                }
+            }
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const st = cube.f.R[r * 3 + c];
+                    const fill = r === 0 ? (st === 'U' ? colorMap.U : colorMap[st]) : colorMap[st];
+                    const yFront = 3 - c - pad, yBack = 2 - c + pad;
+                    const zTop = 3 - r - pad, zBot = 2 - r + pad;
+                    const pts = [
+                        iso(3, yFront, zTop),
+                        iso(3, yBack, zTop),
+                        iso(3, yBack, zBot),
+                        iso(3, yFront, zBot)
+                    ].join(' ');
+                    svg += `<polygon points="${pts}" fill="${fill}" stroke="var(--c-core)" stroke-width="1.2" stroke-linejoin="round"/>`;
+                }
+            }
+            svg += `</svg>`;
+            return svg;
+        }
+
+        // ========================================================================
+        // 5. STATE MANAGEMENT (LOCALSTORAGE + FIRESTORE SYNC)
+        // ========================================================================
+        const STORAGE_KEY = 'oll_master_apple_v1';
+
+        const defaultState = {
+            statuses: {},
+            notes: {},
+            customAlgs: {},
+            drillTimes: [],
+            streak: { count: 0, lastDate: '' },
+            settings: {
+                theme: 'system',
+                sort: 'academy',
+                holdMs: 300
+            },
+            updatedAt: 0
+        };
+
+        let state = loadLocalState();
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(defaultState);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...structuredClone(defaultState),
+                    ...parsed,
+                    settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+                    streak: { ...defaultState.streak, ...(parsed.streak || {}) }
+                };
+            } catch {
+                return structuredClone(defaultState);
+            }
+        }
+
+        let syncTimeout = null;
+        function saveState(touchActivity = false) {
+            if (touchActivity) updateStreak();
+            state.updatedAt = Date.now();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("LocalStorage Fehler:", e);
+            }
+            if (currentUser && db) {
+                setSyncUI('syncing', 'Speichert…');
+                clearTimeout(syncTimeout);
+                syncTimeout = setTimeout(() => pushToFirestore(), 500);
+            }
+        }
+
+        function updateStreak() {
+            const today = new Date().toISOString().slice(0, 10);
+            if (state.streak.lastDate === today) return;
+            const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+            if (state.streak.lastDate === yesterday) {
+                state.streak.count += 1;
+            } else {
+                state.streak.count = 1;
+            }
+            state.streak.lastDate = today;
+        }
+
+        function setSyncUI(status, text) {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncText');
+            dot.className = 'sync-dot ' + (status || '');
+            label.textContent = text;
+        }
+
+        async function pushToFirestore() {
+            if (!currentUser || !db) return;
+            try {
+                await setDoc(doc(db, 'users', currentUser.uid), {
+                    ollMasterData: state,
+                    updatedAt: state.updatedAt
+                }, { merge: true });
+                setSyncUI('synced', 'Synchronisiert');
+            } catch (err) {
+                console.error("Firestore Sync Fehler:", err);
+                setSyncUI('error', 'Sync-Fehler');
+            }
+        }
+
+        async function pullFromFirestore() {
+            if (!currentUser || !db) return;
+            setSyncUI('syncing', 'Lade…');
+            try {
+                const snap = await getDoc(doc(db, 'users', currentUser.uid));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    const remote = data.ollMasterData;
+                    if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+                        state = {
+                            ...structuredClone(defaultState),
+                            ...remote,
+                            settings: { ...defaultState.settings, ...(remote.settings || {}) },
+                            streak: { ...defaultState.streak, ...(remote.streak || {}) }
+                        };
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                        applyAllUI();
+                    } else {
+                        await pushToFirestore();
+                    }
+                } else {
+                    await pushToFirestore();
+                }
+                setSyncUI('synced', 'Synchronisiert');
+            } catch (err) {
+                console.error("Firestore Load Fehler:", err);
+                setSyncUI('error', 'Offline');
+            }
+        }
+
+        function getCaseStatus(num) {
+            return state.statuses[num] || 'new';
+        }
+
+        function getCaseAlg(num) {
+            return (state.customAlgs[num] && state.customAlgs[num].trim()) || OLL_BY_NUM[num].alg;
+        }
+
+        // ========================================================================
+        // 6. TOAST & THEME MANAGEMENT
+        // ========================================================================
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toastEl');
+            document.getElementById('toastMsg').textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+        function applyTheme() {
+            const pref = state.settings.theme || 'system';
+            const isDark = pref === 'dark' || (pref === 'system' && mediaDark.matches);
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            document.getElementById('metaThemeColor').setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+
+            const iconSvg = document.getElementById('themeIconSvg');
+            iconSvg.innerHTML = isDark
+                ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+                : '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+
+            document.querySelectorAll('#settingThemeSeg button').forEach(b => {
+                b.classList.toggle('active', b.dataset.val === pref);
+            });
+        }
+        mediaDark.addEventListener('change', applyTheme);
+
+        document.getElementById('quickThemeBtn').addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            state.settings.theme = isDark ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        });
+
+        // ========================================================================
+        // 7. NAVIGATION & COLLAPSING LARGE TITLE
+        // ========================================================================
+        const TAB_TITLES = {
+            library: 'Bibliothek',
+            drill: 'Drill',
+            quiz: 'Quiz',
+            stats: 'Statistik',
+            account: 'Account'
+        };
+        let activeTab = 'library';
+
+        function switchTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('view-' + tab).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.getElementById('topBarTitle').textContent = TAB_TITLES[tab];
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (tab === 'stats') renderStats();
+            if (tab === 'quiz' && !quizCurrentCase) nextQuizQuestion();
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        window.addEventListener('scroll', () => {
+            document.getElementById('topBar').classList.toggle('scrolled', window.scrollY > 28);
+        }, { passive: true });
+
+        // ========================================================================
+        // 8. TAB 1: BIBLIOTHEK (INCL. HORIZONTAL PILL SCROLL)
+        // ========================================================================
+        let libFilter = 'all';
+        let libCategory = 'all';
+        let libQuery = '';
+        let pillDragSuppressClick = false;
+
+        function initHorizontalPillScroll(wrap) {
+            let isDown = false;
+            let startX = 0;
+            let scrollStart = 0;
+
+            wrap.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                isDown = true;
+                pillDragSuppressClick = false;
+                startX = e.pageX;
+                scrollStart = wrap.scrollLeft;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                const dx = e.pageX - startX;
+                if (Math.abs(dx) > 5) pillDragSuppressClick = true;
+                wrap.scrollLeft = scrollStart - dx;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!isDown) return;
+                isDown = false;
+                setTimeout(() => { pillDragSuppressClick = false; }, 0);
+            });
+
+            wrap.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    wrap.scrollLeft += e.deltaY;
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        function renderLibCategoryPills() {
+            const wrap = document.getElementById('libCatPills');
+            if (!wrap.dataset.built) {
+                let html = `<button class="pill-chip" data-cat="all">Alle Kategorien</button>`;
+                for (const c of CATEGORIES) {
+                    html += `<button class="pill-chip" data-cat="${c.id}">${c.name}</button>`;
+                }
+                wrap.innerHTML = html;
+                wrap.dataset.built = 'true';
+                initHorizontalPillScroll(wrap);
+
+                wrap.querySelectorAll('.pill-chip').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (pillDragSuppressClick) return;
+                        libCategory = btn.dataset.cat;
+                        updateActiveCategoryPill(btn);
+                        renderLibrary();
+                    });
+                });
+            }
+            updateActiveCategoryPill();
+        }
+
+        function updateActiveCategoryPill(targetBtn = null) {
+            const wrap = document.getElementById('libCatPills');
+            wrap.querySelectorAll('.pill-chip').forEach(btn => {
+                const isActive = btn.dataset.cat === libCategory;
+                btn.classList.toggle('active', isActive);
+                if (isActive && targetBtn) {
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+                }
+            });
+        }
+
+        function renderLibrary() {
+            const container = document.getElementById('libListContainer');
+            const learnedTotal = OLL_CASES.filter(c => getCaseStatus(c.num) === 'learned').length;
+            document.getElementById('libCountLabel').textContent = `${learnedTotal} / 57 gelernt`;
+
+            const q = libQuery.trim().toLowerCase();
+            let list = OLL_CASES.filter(c => {
+                const st = getCaseStatus(c.num);
+                if (libFilter !== 'all' && st !== libFilter) return false;
+                if (libCategory !== 'all' && c.categoryId !== libCategory) return false;
+                if (q) {
+                    const alg = getCaseAlg(c.num).toLowerCase();
+                    const matchStr = `oll ${c.num} ${c.name} ${c.categoryName} ${alg}`.toLowerCase();
+                    if (!matchStr.includes(q)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('libShownCount').textContent = `${list.length} ${list.length === 1 ? 'Fall' : 'Fälle'}`;
+
+            const sortMode = state.settings.sort || 'academy';
+            document.querySelectorAll('#libSortToggle button').forEach(b => b.classList.toggle('active', b.dataset.sort === sortMode));
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="ios-card" style="text-align:center; padding:32px 16px; color:var(--text-secondary);">Keine passenden OLL-Fälle gefunden.</div>`;
+                return;
+            }
+
+            let html = '';
+            if (sortMode === 'academy') {
+                const groups = {};
+                for (const c of list) {
+                    if (!groups[c.categoryId]) groups[c.categoryId] = { name: c.categoryName, items: [] };
+                    groups[c.categoryId].items.push(c);
+                }
+                for (const cat of CATEGORIES) {
+                    if (!groups[cat.id]) continue;
+                    const items = groups[cat.id].items;
+                    const doneInCat = items.filter(i => getCaseStatus(i.num) === 'learned').length;
+                    html += `<div class="category-group-title"><span>${cat.name}</span><span class="tabular">${doneInCat}/${items.length}</span></div>`;
+                    html += `<div class="oll-grid">${items.map(renderOllCardHTML).join('')}</div>`;
+                }
+            } else {
+                list.sort((a, b) => a.num - b.num);
+                html += `<div class="oll-grid">${list.map(renderOllCardHTML).join('')}</div>`;
+            }
+
+            container.innerHTML = html;
+
+            container.querySelectorAll('.oll-card').forEach(card => {
+                const num = Number(card.dataset.num);
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.status-badge')) return;
+                    openDetailSheet(num);
+                });
+            });
+
+            container.querySelectorAll('.status-badge').forEach(badge => {
+                badge.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const num = Number(badge.dataset.num);
+                    const cur = getCaseStatus(num);
+                    const next = cur === 'new' ? 'learning' : (cur === 'learning' ? 'learned' : 'new');
+                    state.statuses[num] = next;
+                    saveState(true);
+                    renderLibrary();
+                });
+            });
+        }
+
+        function renderOllCardHTML(c) {
+            const st = getCaseStatus(c.num);
+            const stLabel = st === 'learned' ? 'Gelernt' : (st === 'learning' ? 'Lerne' : 'Neu');
+            const alg = getCaseAlg(c.num);
+            const cube = getOllStartCube(c.alg);
+            return `
+        <div class="oll-card" data-num="${c.num}">
+          <div class="oll-thumb">${renderTopDownSVG(cube, 58)}</div>
+          <div class="oll-card-info">
+            <div class="oll-card-top">
+              <div class="oll-card-name"><span class="oll-card-num tabular">#${c.num}</span>${c.name}</div>
+              <button class="status-badge status-${st}" data-num="${c.num}" title="Status umschalten">${stLabel}</button>
+            </div>
+            <div class="oll-card-alg mono">${alg}</div>
+          </div>
+        </div>`;
+        }
+
+        document.getElementById('libSearch').addEventListener('input', (e) => {
+            libQuery = e.target.value;
+            document.getElementById('libSearchClear').classList.toggle('visible', libQuery.length > 0);
+            renderLibrary();
+        });
+
+        document.getElementById('libSearchClear').addEventListener('click', () => {
+            libQuery = '';
+            document.getElementById('libSearch').value = '';
+            document.getElementById('libSearchClear').classList.remove('visible');
+            renderLibrary();
+        });
+
+        document.querySelectorAll('#libStatusFilter button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                libFilter = btn.dataset.filter;
+                document.querySelectorAll('#libStatusFilter button').forEach(b => b.classList.toggle('active', b === btn));
+                renderLibrary();
+            });
+        });
+
+        document.querySelectorAll('#libSortToggle button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.settings.sort = btn.dataset.sort;
+                saveState();
+                renderLibrary();
+                syncSettingsUI();
+            });
+        });
+
+        // ========================================================================
+        // 9. DETAIL BOTTOM SHEET & MECHANICAL 27-CUBIE 3D CUBE PLAYER
+        // ========================================================================
+        let detailNum = null;
+        let playerMoves = [];
+        let playerStep = 0;
+        let isPlaying = false;
+        let playDelayTimer = null;
+        const SPEEDS = [0.5, 1.0, 1.5, 2.0];
+        let speedIdx = 1;
+
+        // 27-Cubie DOM & Animation State
+        const CUBIE_STEP = 42;
+        const cubies = []; // { el, x, y, z, stickers: { U?, D?, F?, B?, R?, L? } }
+        let activeAnim = null; // { pivot, affected, onFinish, timer, onEnd }
+
+        // Camera Rotation State
+        const DEFAULT_ROT_X = -32;
+        const DEFAULT_ROT_Y = -36;
+        let rotX = DEFAULT_ROT_X;
+        let rotY = DEFAULT_ROT_Y;
+        let isDraggingCube = false, dragStartX = 0, dragStartY = 0;
+        let lastStageTapTs = 0;
+
+        function init3dCubeDOM() {
+            const cubeEl = document.getElementById('cube3d');
+            const pivotEl = document.getElementById('cubePivot');
+            cubies.length = 0;
+
+            // Remove any existing cubies while preserving #cubePivot
+            cubeEl.querySelectorAll('.cubie').forEach(n => n.remove());
+            pivotEl.innerHTML = '';
+
+            const faces = ['U', 'D', 'F', 'B', 'R', 'L'];
+
+            for (let x = -1; x <= 1; x++) {
+                for (let y = -1; y <= 1; y++) {
+                    for (let z = -1; z <= 1; z++) {
+                        const el = document.createElement('div');
+                        el.className = 'cubie';
+                        el.style.transform = `translate3d(${x * CUBIE_STEP}px, ${y * CUBIE_STEP}px, ${z * CUBIE_STEP}px)`;
+
+                        const stickers = {};
+                        for (const f of faces) {
+                            const fEl = document.createElement('div');
+                            fEl.className = `cubie-face cf-${f}`;
+
+                            // Exterior sticker only on outer faces; inner faces stay solid dark var(--c-core)
+                            const isExterior =
+                                (f === 'U' && y === -1) ||
+                                (f === 'D' && y === 1) ||
+                                (f === 'F' && z === 1) ||
+                                (f === 'B' && z === -1) ||
+                                (f === 'R' && x === 1) ||
+                                (f === 'L' && x === -1);
+
+                            if (isExterior) {
+                                const stEl = document.createElement('div');
+                                stEl.className = 'cubie-sticker';
+                                fEl.appendChild(stEl);
+                                stickers[f] = stEl;
+                            }
+                            el.appendChild(fEl);
+                        }
+
+                        cubeEl.appendChild(el);
+                        cubies.push({ el, x, y, z, stickers });
+                    }
+                }
+            }
+            updateCubeTransform();
+        }
+
+        function updateCubeTransform() {
+            document.getElementById('cube3d').style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        }
+
+        function resetCubeCamera() {
+            rotX = DEFAULT_ROT_X;
+            rotY = DEFAULT_ROT_Y;
+            updateCubeTransform();
+        }
+
+        function paint3dCube(cube) {
+            const colorMap = {
+                U: 'var(--c-U)', D: 'var(--c-D)', F: 'var(--c-F)',
+                B: 'var(--c-B)', R: 'var(--c-R)', L: 'var(--c-L)'
+            };
+
+            for (const c of cubies) {
+                const { x, y, z, stickers } = c;
+                if (stickers.U) stickers.U.style.backgroundColor = colorMap[cube.f.U[(z + 1) * 3 + (x + 1)]];
+                if (stickers.D) stickers.D.style.backgroundColor = colorMap[cube.f.D[(1 - z) * 3 + (x + 1)]];
+                if (stickers.F) stickers.F.style.backgroundColor = colorMap[cube.f.F[(y + 1) * 3 + (x + 1)]];
+                if (stickers.B) stickers.B.style.backgroundColor = colorMap[cube.f.B[(y + 1) * 3 + (1 - x)]];
+                if (stickers.R) stickers.R.style.backgroundColor = colorMap[cube.f.R[(y + 1) * 3 + (1 - z)]];
+                if (stickers.L) stickers.L.style.backgroundColor = colorMap[cube.f.L[(y + 1) * 3 + (z + 1)]];
+            }
+        }
+
+        function getMoveAnimationSpec(token) {
+            const clean = token.replace(/[()]/g, '').trim();
+            const match = clean.match(/^([UDLRFBMESrludfbxyz]|[UDLRFB]w)(2'|2|')?$/);
+            if (!match) return null;
+            const base = match[1];
+            const mod = match[2] || '';
+
+            let axis = 'Y';
+            let baseDeg = 90;
+            let filter = () => false;
+
+            switch (base) {
+                case 'R': axis = 'X'; baseDeg = 90; filter = c => c.x === 1; break;
+                case 'L': axis = 'X'; baseDeg = -90; filter = c => c.x === -1; break;
+                case 'M': axis = 'X'; baseDeg = -90; filter = c => c.x === 0; break;
+                case 'r': case 'Rw': axis = 'X'; baseDeg = 90; filter = c => c.x >= 0; break;
+                case 'l': case 'Lw': axis = 'X'; baseDeg = -90; filter = c => c.x <= 0; break;
+                case 'x': axis = 'X'; baseDeg = 90; filter = () => true; break;
+
+                case 'U': axis = 'Y'; baseDeg = -90; filter = c => c.y === -1; break;
+                case 'D': axis = 'Y'; baseDeg = 90; filter = c => c.y === 1; break;
+                case 'E': axis = 'Y'; baseDeg = 90; filter = c => c.y === 0; break;
+                case 'u': case 'Uw': axis = 'Y'; baseDeg = -90; filter = c => c.y <= 0; break;
+                case 'd': case 'Dw': axis = 'Y'; baseDeg = 90; filter = c => c.y >= 0; break;
+                case 'y': axis = 'Y'; baseDeg = -90; filter = () => true; break;
+
+                case 'F': axis = 'Z'; baseDeg = 90; filter = c => c.z === 1; break;
+                case 'B': axis = 'Z'; baseDeg = -90; filter = c => c.z === -1; break;
+                case 'S': axis = 'Z'; baseDeg = 90; filter = c => c.z === 0; break;
+                case 'f': case 'Fw': axis = 'Z'; baseDeg = 90; filter = c => c.z >= 0; break;
+                case 'b': case 'Bw': axis = 'Z'; baseDeg = -90; filter = c => c.z <= 0; break;
+                case 'z': axis = 'Z'; baseDeg = 90; filter = () => true; break;
+                default: return null;
+            }
+
+            let deg = baseDeg;
+            let isDouble = false;
+            if (mod === "'") {
+                deg = -baseDeg;
+            } else if (mod === '2') {
+                deg = baseDeg * 2;
+                isDouble = true;
+            } else if (mod === "2'") {
+                deg = -baseDeg * 2;
+                isDouble = true;
+            }
+
+            return { axis, deg, isDouble, filter };
+        }
+
+        function finishActiveAnimation() {
+            if (!activeAnim) return;
+            const anim = activeAnim;
+            activeAnim = null;
+
+            clearTimeout(anim.timer);
+            anim.pivot.removeEventListener('transitionend', anim.onEnd);
+            anim.pivot.style.transition = 'none';
+            anim.pivot.style.transform = 'none';
+
+            const cubeEl = document.getElementById('cube3d');
+            for (const c of anim.affected) {
+                cubeEl.appendChild(c.el);
+            }
+
+            if (anim.onFinish) anim.onFinish();
+        }
+
+        function animateMove(moveToken, targetStep, onComplete) {
+            // Immediately settle any running animation to prevent desync
+            finishActiveAnimation();
+
+            const spec = getMoveAnimationSpec(moveToken);
+            if (!spec) {
+                playerStep = targetStep;
+                renderPlayerStatic();
+                if (onComplete) onComplete();
+                return;
+            }
+
+            const pivot = document.getElementById('cubePivot');
+            const affected = cubies.filter(spec.filter);
+
+            // Highlight the move being animated
+            renderMovePills(targetStep > playerStep ? playerStep : targetStep);
+
+            // Reset pivot cleanly without transition
+            pivot.style.transition = 'none';
+            pivot.style.transform = 'none';
+
+            // Reparent affected cubies into pivot
+            for (const c of affected) {
+                pivot.appendChild(c.el);
+            }
+
+            // Force browser reflow so the transition starts cleanly from 0deg
+            void pivot.offsetWidth;
+
+            const baseDuration = 340 / SPEEDS[speedIdx];
+            const durationMs = Math.round(spec.isDouble ? baseDuration * 1.35 : baseDuration);
+
+            const onFinish = () => {
+                playerStep = targetStep;
+                renderPlayerStatic();
+                if (onComplete) onComplete();
+            };
+
+            const onEnd = (e) => {
+                if (e.target !== pivot || e.propertyName !== 'transform') return;
+                finishActiveAnimation();
+            };
+
+            const timer = setTimeout(() => {
+                finishActiveAnimation();
+            }, durationMs + 70);
+
+            activeAnim = { pivot, affected, onFinish, timer, onEnd };
+            pivot.addEventListener('transitionend', onEnd);
+
+            pivot.style.transition = `transform ${durationMs}ms cubic-bezier(0.25, 0.8, 0.25, 1)`;
+            pivot.style.transform = `rotate${spec.axis}(${spec.deg}deg)`;
+        }
+
+        function getPlayerCubeAtStep(step) {
+            const alg = getCaseAlg(detailNum);
+            const cube = getOllStartCube(alg);
+            for (let i = 0; i < step; i++) cube.applyMove(playerMoves[i]);
+            return cube;
+        }
+
+        function renderMovePills(activeIdx = playerStep) {
+            const pills = document.getElementById('playerMovePills');
+            pills.innerHTML = playerMoves.map((m, idx) => {
+                const cls = idx < activeIdx ? 'done' : (idx === activeIdx ? 'current' : '');
+                return `<button class="move-pill ${cls}" data-step="${idx + 1}">${m}</button>`;
+            }).join('');
+
+            pills.querySelectorAll('.move-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    stopPlayer();
+                    const target = Number(btn.dataset.step);
+                    if (target === playerStep) return;
+                    if (target === playerStep + 1) {
+                        animateMove(playerMoves[playerStep], target);
+                    } else if (target === playerStep - 1) {
+                        animateMove(invertMove(playerMoves[target]), target);
+                    } else {
+                        finishActiveAnimation();
+                        playerStep = target;
+                        renderPlayerStatic();
+                    }
+                });
+            });
+        }
+
+        function renderPlayerStatic() {
+            if (detailNum == null) return;
+            paint3dCube(getPlayerCubeAtStep(playerStep));
+            renderMovePills(playerStep);
+        }
+
+        function updatePlayIcon() {
+            document.getElementById('pPlayIcon').innerHTML = isPlaying
+                ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
+                : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+        }
+
+        function stopPlayer() {
+            isPlaying = false;
+            clearTimeout(playDelayTimer);
+            playDelayTimer = null;
+            updatePlayIcon();
+        }
+
+        function playNextStep() {
+            if (!isPlaying) return;
+            if (playerStep >= playerMoves.length) {
+                stopPlayer();
+                return;
+            }
+            const move = playerMoves[playerStep];
+            animateMove(move, playerStep + 1, () => {
+                if (!isPlaying) return;
+                if (playerStep < playerMoves.length) {
+                    const gapMs = Math.max(45, Math.round(90 / SPEEDS[speedIdx]));
+                    playDelayTimer = setTimeout(playNextStep, gapMs);
+                } else {
+                    stopPlayer();
+                }
+            });
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                stopPlayer();
+                return;
+            }
+            finishActiveAnimation();
+            if (playerStep >= playerMoves.length) {
+                playerStep = 0;
+                renderPlayerStatic();
+            }
+            isPlaying = true;
+            updatePlayIcon();
+            playNextStep();
+        }
+
+        // Camera Drag & Double-Tap/Click Reset on Stage
+        const cubeStage = document.getElementById('cubeStage');
+        cubeStage.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('#cubeCamResetBtn')) return;
+            const now = Date.now();
+            if (now - lastStageTapTs < 280) {
+                resetCubeCamera();
+                lastStageTapTs = 0;
+                return;
+            }
+            lastStageTapTs = now;
+            isDraggingCube = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            cubeStage.setPointerCapture(e.pointerId);
+        });
+        cubeStage.addEventListener('pointermove', (e) => {
+            if (!isDraggingCube) return;
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            rotY += dx * 0.65;
+            rotX = Math.max(-85, Math.min(85, rotX - dy * 0.65));
+            updateCubeTransform();
+        });
+        cubeStage.addEventListener('pointerup', () => { isDraggingCube = false; });
+        cubeStage.addEventListener('pointercancel', () => { isDraggingCube = false; });
+
+        document.getElementById('cubeCamResetBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetCubeCamera();
+        });
+
+        function openDetailSheet(num) {
+            detailNum = num;
+            stopPlayer();
+            finishActiveAnimation();
+            resetCubeCamera();
+
+            const c = OLL_BY_NUM[num];
+            const alg = getCaseAlg(num);
+            playerMoves = parseAlg(alg);
+            playerStep = 0;
+
+            document.getElementById('detailTitle').textContent = `OLL ${c.num} · ${c.name}`;
+            document.getElementById('detailCategory').textContent = c.categoryName;
+            document.getElementById('detailHint').textContent = c.hint;
+            document.getElementById('detailSetup').textContent = invertAlg(alg);
+            document.getElementById('detailCustomAlg').value = state.customAlgs[num] || '';
+            document.getElementById('detailNotes').value = state.notes[num] || '';
+
+            const st = getCaseStatus(num);
+            document.querySelectorAll('#detailStatusSeg button').forEach(b => b.classList.toggle('active', b.dataset.status === st));
+
+            renderPlayerStatic();
+            document.getElementById('detailBackdrop').classList.add('open');
+            document.getElementById('detailSheet').classList.add('open');
+        }
+
+        function closeDetailSheet() {
+            stopPlayer();
+            finishActiveAnimation();
+            document.getElementById('detailBackdrop').classList.remove('open');
+            document.getElementById('detailSheet').classList.remove('open');
+        }
+
+        document.getElementById('detailCloseBtn').addEventListener('click', closeDetailSheet);
+        document.getElementById('detailBackdrop').addEventListener('click', closeDetailSheet);
+
+        document.getElementById('pResetBtn').addEventListener('click', () => {
+            stopPlayer();
+            finishActiveAnimation();
+            playerStep = 0;
+            renderPlayerStatic();
+        });
+
+        document.getElementById('pPrevBtn').addEventListener('click', () => {
+            stopPlayer();
+            finishActiveAnimation();
+            if (playerStep > 0) {
+                const prevMove = invertMove(playerMoves[playerStep - 1]);
+                animateMove(prevMove, playerStep - 1);
+            }
+        });
+
+        document.getElementById('pNextBtn').addEventListener('click', () => {
+            stopPlayer();
+            finishActiveAnimation();
+            if (playerStep < playerMoves.length) {
+                const nextMove = playerMoves[playerStep];
+                animateMove(nextMove, playerStep + 1);
+            }
+        });
+
+        document.getElementById('pPlayBtn').addEventListener('click', togglePlay);
+
+        document.getElementById('pSpeedBtn').addEventListener('click', () => {
+            speedIdx = (speedIdx + 1) % SPEEDS.length;
+            document.getElementById('pSpeedBtn').textContent = SPEEDS[speedIdx].toFixed(1) + 'x';
+        });
+
+        document.querySelectorAll('#detailStatusSeg button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.statuses[detailNum] = btn.dataset.status;
+                document.querySelectorAll('#detailStatusSeg button').forEach(b => b.classList.toggle('active', b === btn));
+                saveState(true);
+                renderLibrary();
+            });
+        });
+
+        document.getElementById('detailCustomAlg').addEventListener('change', (e) => {
+            const val = e.target.value.trim();
+            if (val) state.customAlgs[detailNum] = val;
+            else delete state.customAlgs[detailNum];
+            saveState();
+            stopPlayer();
+            finishActiveAnimation();
+            const alg = getCaseAlg(detailNum);
+            playerMoves = parseAlg(alg);
+            playerStep = 0;
+            document.getElementById('detailSetup').textContent = invertAlg(alg);
+            renderPlayerStatic();
+            renderLibrary();
+            showToast('Algorithmus gespeichert');
+        });
+
+        document.getElementById('detailNotes').addEventListener('input', (e) => {
+            state.notes[detailNum] = e.target.value;
+            saveState();
+        });
+
+        document.getElementById('copySetupBtn').addEventListener('click', () => {
+            const txt = document.getElementById('detailSetup').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Setup kopiert');
+            } catch {
+                showToast('Kopieren fehlgeschlagen');
+            }
+            document.body.removeChild(ta);
+        });
+
+        // ========================================================================
+        // 10. TAB 2: DRILL (CSTIMER + LIVE 2D VISUALIZATION)
+        // ========================================================================
+        let drillScope = 'all';
+        let drillSelectedCats = new Set(['ocll']);
+        let drillAufEnabled = true;
+        let drillBlind = false;
+        let drillCurrent = null;
+        let drillCurrentAuf = '';
+
+        let timerState = 'idle';
+        let holdTimeout = null;
+        let timerStart = 0;
+        let timerRaf = null;
+
+        function getDrillPool() {
+            let pool = OLL_CASES;
+            if (drillScope === 'learned') pool = OLL_CASES.filter(c => getCaseStatus(c.num) === 'learned');
+            else if (drillScope === 'learning') pool = OLL_CASES.filter(c => getCaseStatus(c.num) === 'learning');
+            else if (drillScope === 'category') pool = OLL_CASES.filter(c => drillSelectedCats.has(c.categoryId));
+            return pool.length ? pool : OLL_CASES;
+        }
+
+        function nextDrillCase() {
+            const pool = getDrillPool();
+            drillCurrent = pool[Math.floor(Math.random() * pool.length)];
+            const aufMoves = ['', 'U', "U'", 'U2'];
+            const auf = drillAufEnabled ? aufMoves[Math.floor(Math.random() * aufMoves.length)] : '';
+            drillCurrentAuf = auf;
+            const setup = invertAlg(getCaseAlg(drillCurrent.num)) + (auf ? ' ' + auf : '');
+
+            document.getElementById('drillScramble').textContent = setup;
+            document.getElementById('drillAlgReveal').classList.add('hidden');
+            document.getElementById('drillAlgReveal').textContent = getCaseAlg(drillCurrent.num);
+            updateDrillMetaDisplay();
+        }
+
+        function updateDrillMetaDisplay() {
+            const meta = document.getElementById('drillCaseMeta');
+            const body = document.getElementById('drillCaseBody');
+            const visual = document.getElementById('drillCaseVisual');
+            if (!drillCurrent) return;
+
+            meta.textContent = drillBlind ? 'Blind-Modus aktiv' : `OLL ${drillCurrent.num} · ${drillCurrent.name}`;
+
+            if (drillBlind) {
+                visual.classList.add('hidden');
+                body.classList.add('centered');
+            } else {
+                const cube = getOllStartCube(getCaseAlg(drillCurrent.num), drillCurrentAuf);
+                visual.innerHTML = renderTopDownSVG(cube, 64);
+                visual.classList.remove('hidden');
+                body.classList.remove('centered');
+            }
+        }
+
+        document.getElementById('drillCaseVisual').addEventListener('click', () => {
+            if (drillCurrent && !drillBlind) openDetailSheet(drillCurrent.num);
+        });
+
+        function formatTime(ms, penalty = '') {
+            if (penalty === 'DNF') return 'DNF';
+            const total = ms + (penalty === '+2' ? 2000 : 0);
+            const sec = total / 1000;
+            if (sec >= 60) {
+                const m = Math.floor(sec / 60);
+                const rem = (sec % 60).toFixed(2).padStart(5, '0');
+                return `${m}:${rem}${penalty === '+2' ? '+' : ''}`;
+            }
+            return sec.toFixed(2) + (penalty === '+2' ? '+' : '');
+        }
+
+        function startHold() {
+            if (timerState === 'running') {
+                stopTimer();
+                return;
+            }
+            if (timerState !== 'idle') return;
+            timerState = 'holding';
+            const pad = document.getElementById('timerPad');
+            pad.classList.add('holding');
+            document.getElementById('timerHint').textContent = 'Weiter halten…';
+            holdTimeout = setTimeout(() => {
+                if (timerState === 'holding') {
+                    timerState = 'ready';
+                    pad.classList.remove('holding');
+                    pad.classList.add('ready');
+                    document.getElementById('timerDisplay').textContent = '0.00';
+                    document.getElementById('timerHint').textContent = 'Loslassen zum Starten';
+                }
+            }, state.settings.holdMs || 300);
+        }
+
+        function releaseHold() {
+            clearTimeout(holdTimeout);
+            const pad = document.getElementById('timerPad');
+            if (timerState === 'ready') {
+                timerState = 'running';
+                pad.classList.remove('ready');
+                pad.classList.add('running');
+                timerStart = performance.now();
+                document.getElementById('timerHint').textContent = 'Tippen oder Leertaste zum Stoppen';
+                const tick = () => {
+                    if (timerState !== 'running') return;
+                    document.getElementById('timerDisplay').textContent = formatTime(performance.now() - timerStart);
+                    timerRaf = requestAnimationFrame(tick);
+                };
+                timerRaf = requestAnimationFrame(tick);
+            } else if (timerState === 'holding') {
+                timerState = 'idle';
+                pad.classList.remove('holding');
+                document.getElementById('timerHint').textContent = 'Gedrückt halten oder Leertaste';
+            }
+        }
+
+        function stopTimer() {
+            cancelAnimationFrame(timerRaf);
+            const elapsed = Math.round(performance.now() - timerStart);
+            timerState = 'idle';
+            const pad = document.getElementById('timerPad');
+            pad.classList.remove('running');
+            document.getElementById('timerDisplay').textContent = formatTime(elapsed);
+            document.getElementById('timerHint').textContent = 'Gedrückt halten oder Leertaste';
+
+            state.drillTimes.unshift({
+                id: Date.now(),
+                num: drillCurrent ? drillCurrent.num : 27,
+                time: elapsed,
+                penalty: '',
+                ts: Date.now()
+            });
+            if (state.drillTimes.length > 200) state.drillTimes.pop();
+            saveState(true);
+            renderDrillStats();
+            nextDrillCase();
+        }
+
+        const timerPad = document.getElementById('timerPad');
+        timerPad.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(); });
+        timerPad.addEventListener('pointerup', (e) => { e.preventDefault(); releaseHold(); });
+        timerPad.addEventListener('pointercancel', releaseHold);
+
+        window.addEventListener('keydown', (e) => {
+            if (activeTab !== 'drill') return;
+            if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                if (!e.repeat) startHold();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (activeTab !== 'drill') return;
+            if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                releaseHold();
+            }
+        });
+
+        function calcAverage(timesArr, n) {
+            if (timesArr.length < n) return '-';
+            const slice = timesArr.slice(0, n).map(t => t.penalty === 'DNF' ? Infinity : t.time + (t.penalty === '+2' ? 2000 : 0));
+            const dnfs = slice.filter(v => !isFinite(v)).length;
+            if (dnfs > 1) return 'DNF';
+            slice.sort((a, b) => a - b);
+            const trimmed = slice.slice(1, -1);
+            const avg = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+            return formatTime(avg);
+        }
+
+        function renderDrillStats() {
+            const arr = state.drillTimes;
+            const valid = arr.filter(t => t.penalty !== 'DNF').map(t => t.time + (t.penalty === '+2' ? 2000 : 0));
+            const best = valid.length ? formatTime(Math.min(...valid)) : '-';
+            const mean = valid.length ? formatTime(valid.reduce((a, b) => a + b, 0) / valid.length) : '-';
+            const ao5 = calcAverage(arr, 5);
+            const ao12 = calcAverage(arr, 12);
+
+            document.getElementById('statCount').textContent = arr.length;
+            document.getElementById('statBest').textContent = best;
+            document.getElementById('statMean').textContent = mean;
+            document.getElementById('statAo5').textContent = ao5;
+            document.getElementById('statAo12').textContent = ao12;
+
+            const listEl = document.getElementById('drillTimesList');
+            if (arr.length === 0) {
+                listEl.innerHTML = `<div class="ios-row"><span class="text-sec">Noch keine Zeiten in dieser Session.</span></div>`;
+            } else {
+                listEl.innerHTML = arr.slice(0, 50).map((t, idx) => `
+          <div class="ios-row">
+            <span class="mono" style="font-weight:600;">${formatTime(t.time, t.penalty)}</span>
+            <span class="text-sec">OLL ${t.num} · #${arr.length - idx}</span>
+          </div>`).join('');
+            }
+        }
+
+        document.getElementById('drillPlus2Btn').addEventListener('click', () => {
+            if (!state.drillTimes.length) return;
+            state.drillTimes[0].penalty = state.drillTimes[0].penalty === '+2' ? '' : '+2';
+            document.getElementById('timerDisplay').textContent = formatTime(state.drillTimes[0].time, state.drillTimes[0].penalty);
+            saveState();
+            renderDrillStats();
+        });
+
+        document.getElementById('drillDnfBtn').addEventListener('click', () => {
+            if (!state.drillTimes.length) return;
+            state.drillTimes[0].penalty = state.drillTimes[0].penalty === 'DNF' ? '' : 'DNF';
+            document.getElementById('timerDisplay').textContent = formatTime(state.drillTimes[0].time, state.drillTimes[0].penalty);
+            saveState();
+            renderDrillStats();
+        });
+
+        document.getElementById('drillShowAlgBtn').addEventListener('click', () => {
+            document.getElementById('drillAlgReveal').classList.toggle('hidden');
+        });
+
+        document.getElementById('drillDelLastBtn').addEventListener('click', () => {
+            if (!state.drillTimes.length) return;
+            state.drillTimes.shift();
+            document.getElementById('timerDisplay').textContent = '0.00';
+            saveState();
+            renderDrillStats();
+            showToast('Letzte Zeit gelöscht');
+        });
+
+        document.getElementById('drillBlindBtn').addEventListener('click', () => {
+            drillBlind = !drillBlind;
+            document.getElementById('drillBlindBtn').textContent = `Blind: ${drillBlind ? 'Ein' : 'Aus'}`;
+            updateDrillMetaDisplay();
+        });
+
+        document.getElementById('drillNextBtn').addEventListener('click', nextDrillCase);
+
+        document.getElementById('toggleTimesListBtn').addEventListener('click', (e) => {
+            if (e.target.id === 'sessionResetLink') return;
+            document.getElementById('drillTimesList').classList.toggle('hidden');
+        });
+
+        let resetConfirmPending = false;
+        document.getElementById('sessionResetLink').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                e.target.textContent = 'Wirklich leeren?';
+                setTimeout(() => { resetConfirmPending = false; e.target.textContent = 'Zurücksetzen'; }, 3000);
+            } else {
+                resetConfirmPending = false;
+                e.target.textContent = 'Zurücksetzen';
+                state.drillTimes = [];
+                saveState();
+                renderDrillStats();
+                showToast('Session zurückgesetzt');
+            }
+        });
+
+        function openDrillFilterSheet() {
+            const catList = document.getElementById('drillCatList');
+            catList.innerHTML = CATEGORIES.map(c => `
+        <label class="ios-row tappable" style="cursor:pointer;">
+          <span>${c.name}</span>
+          <input type="checkbox" value="${c.id}" ${drillSelectedCats.has(c.id) ? 'checked' : ''} style="width:20px; height:20px; accent-color: var(--sys-blue);">
+        </label>`).join('');
+            document.getElementById('drillFilterBackdrop').classList.add('open');
+            document.getElementById('drillFilterSheet').classList.add('open');
+        }
+
+        function closeDrillFilterSheet() {
+            document.getElementById('drillFilterBackdrop').classList.remove('open');
+            document.getElementById('drillFilterSheet').classList.remove('open');
+        }
+
+        document.getElementById('drillFilterBtn').addEventListener('click', openDrillFilterSheet);
+        document.getElementById('drillFilterCloseBtn').addEventListener('click', closeDrillFilterSheet);
+        document.getElementById('drillFilterBackdrop').addEventListener('click', closeDrillFilterSheet);
+
+        document.querySelectorAll('#drillScopeSeg button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                drillScope = btn.dataset.scope;
+                document.querySelectorAll('#drillScopeSeg button').forEach(b => b.classList.toggle('active', b === btn));
+                document.getElementById('drillCategoryPicker').classList.toggle('hidden', drillScope !== 'category');
+            });
+        });
+
+        document.getElementById('drillFilterApplyBtn').addEventListener('click', () => {
+            drillAufEnabled = document.getElementById('drillAufToggle').checked;
+            const checked = [...document.querySelectorAll('#drillCatList input:checked')].map(i => i.value);
+            if (checked.length) drillSelectedCats = new Set(checked);
+            const labels = { all: 'Alle 57', learned: 'Gelernte', learning: 'Lerne ich', category: `${drillSelectedCats.size} Kat.` };
+            document.getElementById('drillScopeLabel').textContent = labels[drillScope];
+            closeDrillFilterSheet();
+            nextDrillCase();
+        });
+
+        // ========================================================================
+        // 11. TAB 3: QUIZ (STANDARD & PRO 2-SIDED)
+        // ========================================================================
+        let quizMode = 'standard';
+        let quizCurrentCase = null;
+        let quizAnswered = false;
+        let quizStreak = 0;
+        let quizTotal = 0;
+        let quizCorrect = 0;
+
+        function nextQuizQuestion() {
+            const scope = document.getElementById('quizScopeSelect').value;
+            let pool = OLL_CASES;
+            if (scope === 'learned') pool = OLL_CASES.filter(c => getCaseStatus(c.num) === 'learned');
+            else if (scope === 'learning') pool = OLL_CASES.filter(c => getCaseStatus(c.num) === 'learning');
+            if (pool.length < 4) pool = OLL_CASES;
+
+            quizCurrentCase = pool[Math.floor(Math.random() * pool.length)];
+            quizAnswered = false;
+
+            const aufMoves = ['', 'U', "U'", 'U2'];
+            const auf = document.getElementById('quizAufToggle').checked ? aufMoves[Math.floor(Math.random() * 4)] : '';
+            const cube = getOllStartCube(quizCurrentCase.alg, auf);
+
+            const stage = document.getElementById('quizStage');
+            stage.innerHTML = quizMode === 'pro2sided'
+                ? renderPro2SidedSVG(cube, 185)
+                : renderTopDownSVG(cube, 150);
+
+            const opts = [quizCurrentCase];
+            while (opts.length < 4) {
+                const cand = OLL_CASES[Math.floor(Math.random() * OLL_CASES.length)];
+                if (!opts.some(o => o.num === cand.num)) opts.push(cand);
+            }
+            opts.sort(() => Math.random() - 0.5);
+
+            const optsEl = document.getElementById('quizOptions');
+            optsEl.innerHTML = opts.map(o => `
+        <button class="quiz-opt-btn" data-num="${o.num}">
+          <div style="font-weight: 700; font-size: 15px;">OLL ${o.num} · ${o.name}</div>
+          <div class="text-sec mono" style="font-size: 12px; margin-top: 3px;">${getCaseAlg(o.num)}</div>
+        </button>`).join('');
+
+            document.getElementById('quizFeedbackBar').classList.add('hidden');
+
+            optsEl.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => handleQuizAnswer(btn));
+            });
+        }
+
+        function handleQuizAnswer(btn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            quizTotal++;
+            const chosen = Number(btn.dataset.num);
+            const isRight = chosen === quizCurrentCase.num;
+
+            if (isRight) {
+                quizCorrect++;
+                quizStreak++;
+                btn.classList.add('correct');
+                document.getElementById('quizFeedbackText').textContent = 'Richtig erkannt!';
+                document.getElementById('quizFeedbackText').style.color = 'var(--sys-green)';
+                document.getElementById('quizOpen3dBtn').classList.add('hidden');
+            } else {
+                quizStreak = 0;
+                btn.classList.add('wrong');
+                document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                    if (Number(b.dataset.num) === quizCurrentCase.num) b.classList.add('correct');
+                });
+                document.getElementById('quizFeedbackText').textContent = `Richtig: OLL ${quizCurrentCase.num} (${quizCurrentCase.name})`;
+                document.getElementById('quizFeedbackText').style.color = 'var(--sys-red)';
+                document.getElementById('quizOpen3dBtn').classList.remove('hidden');
+            }
+
+            const acc = Math.round((quizCorrect / quizTotal) * 100);
+            document.getElementById('quizScoreLabel').textContent = `Serie: ${quizStreak} · ${acc}%`;
+            document.getElementById('quizFeedbackBar').classList.remove('hidden');
+            saveState(true);
+        }
+
+        document.querySelectorAll('#quizModeToggle button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                quizMode = btn.dataset.mode;
+                document.querySelectorAll('#quizModeToggle button').forEach(b => b.classList.toggle('active', b === btn));
+                nextQuizQuestion();
+            });
+        });
+
+        document.getElementById('quizScopeSelect').addEventListener('change', nextQuizQuestion);
+        document.getElementById('quizAufToggle').addEventListener('change', nextQuizQuestion);
+        document.getElementById('quizNextBtn').addEventListener('click', nextQuizQuestion);
+        document.getElementById('quizOpen3dBtn').addEventListener('click', () => {
+            if (quizCurrentCase) openDetailSheet(quizCurrentCase.num);
+        });
+
+        // ========================================================================
+        // 12. TAB 4: STATISTIK & BACKUP
+        // ========================================================================
+        function getRank(learned) {
+            if (learned >= 57) return 'Full OLL Master';
+            if (learned >= 40) return 'OLL-Spezialist';
+            if (learned >= 20) return 'CFOP-Runner';
+            if (learned >= 7) return 'Lernender';
+            return 'Anfänger';
+        }
+
+        function renderStats() {
+            const learned = OLL_CASES.filter(c => getCaseStatus(c.num) === 'learned').length;
+            const learning = OLL_CASES.filter(c => getCaseStatus(c.num) === 'learning').length;
+            const remaining = 57 - learned - learning;
+            const rank = getRank(learned);
+
+            document.getElementById('statsLearnedBig').textContent = learned;
+            document.getElementById('statsRankTitle').textContent = rank;
+            document.getElementById('statsRankBadge').textContent = rank;
+            document.getElementById('statsLearningSub').textContent = `${learning} in Arbeit · ${remaining} offen`;
+            document.getElementById('statsStreakText').textContent = `${state.streak.count || 0} Tage Serie`;
+
+            const circ = 251.33;
+            const offset = circ - (learned / 57) * circ;
+            document.getElementById('progressRingCircle').style.strokeDashoffset = offset.toFixed(1);
+
+            const arr = state.drillTimes;
+            const valid = arr.filter(t => t.penalty !== 'DNF').map(t => t.time + (t.penalty === '+2' ? 2000 : 0));
+            document.getElementById('overviewSolves').textContent = arr.length;
+            document.getElementById('overviewBest').textContent = valid.length ? formatTime(Math.min(...valid)) : '-';
+            document.getElementById('overviewAo5').textContent = calcAverage(arr, 5);
+            document.getElementById('overviewMean').textContent = valid.length ? formatTime(valid.reduce((a, b) => a + b, 0) / valid.length) : '-';
+
+            const catEl = document.getElementById('statsCategoryList');
+            catEl.innerHTML = CATEGORIES.map(cat => {
+                const total = cat.nums.length;
+                const done = cat.nums.filter(n => getCaseStatus(n) === 'learned').length;
+                const pct = Math.round((done / total) * 100);
+                return `
+          <div class="ios-row" style="flex-direction: column; align-items: stretch; gap: 4px;">
+            <div class="flex-between">
+              <span style="font-size: 14px; font-weight: 500;">${cat.name}</span>
+              <span class="text-sec tabular">${done}/${total}</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill ${done === total ? 'done' : ''}" style="width: ${pct}%;"></div>
+            </div>
+          </div>`;
+            }).join('');
+        }
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `oll-master-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup heruntergeladen');
+        });
+
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+            document.getElementById('importFileInput').click();
+        });
+
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (typeof parsed !== 'object' || !parsed) throw new Error();
+                    state = {
+                        ...structuredClone(defaultState),
+                        ...parsed,
+                        settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+                        streak: { ...defaultState.streak, ...(parsed.streak || {}) }
+                    };
+                    saveState();
+                    applyAllUI();
+                    showToast('Backup wiederhergestellt');
+                } catch {
+                    showToast('Ungültige Backup-Datei');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        // ========================================================================
+        // 13. TAB 5: ACCOUNT & EINSTELLUNGEN (FIREBASE AUTH)
+        // ========================================================================
+        let authMode = 'login';
+        document.querySelectorAll('#authModeToggle button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                authMode = btn.dataset.auth;
+                document.querySelectorAll('#authModeToggle button').forEach(b => b.classList.toggle('active', b === btn));
+                document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? 'Anmelden' : 'Account erstellen';
+            });
+        });
+
+        document.getElementById('authSubmitBtn').addEventListener('click', async () => {
+            if (!auth) { showToast('Firebase nicht verfügbar'); return; }
+            const email = document.getElementById('authEmail').value.trim();
+            const pw = document.getElementById('authPassword').value;
+            if (!email || pw.length < 6) {
+                showToast('Bitte E-Mail & Passwort (min. 6 Zeichen)');
+                return;
+            }
+            try {
+                if (authMode === 'login') {
+                    await signInWithEmailAndPassword(auth, email, pw);
+                    showToast('Angemeldet');
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, pw);
+                    showToast('Account erstellt');
+                }
+            } catch (err) {
+                const msg = err.code === 'auth/invalid-credential' ? 'Falsche Zugangsdaten'
+                    : err.code === 'auth/email-already-in-use' ? 'E-Mail bereits registriert'
+                        : 'Anmeldung fehlgeschlagen';
+                showToast(msg);
+            }
+        });
+
+        document.getElementById('authResetPwBtn').addEventListener('click', async () => {
+            if (!auth) return;
+            const email = document.getElementById('authEmail').value.trim();
+            if (!email) { showToast('Bitte zuerst E-Mail eingeben'); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showToast('Reset-E-Mail gesendet');
+            } catch {
+                showToast('E-Mail konnte nicht gesendet werden');
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            if (!auth) return;
+            await signOut(auth);
+            showToast('Abgemeldet');
+        });
+
+        document.getElementById('forceSyncBtn').addEventListener('click', () => {
+            pullFromFirestore();
+            showToast('Synchronisation gestartet');
+        });
+
+        if (auth) {
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                if (user) {
+                    document.getElementById('authLoggedOutCard').classList.add('hidden');
+                    document.getElementById('authLoggedInCard').classList.remove('hidden');
+                    document.getElementById('accountEmailDisplay').textContent = user.email;
+                    pullFromFirestore();
+                } else {
+                    document.getElementById('authLoggedOutCard').classList.remove('hidden');
+                    document.getElementById('authLoggedInCard').classList.add('hidden');
+                    setSyncUI('', 'Lokal');
+                }
+            });
+        }
+
+        function syncSettingsUI() {
+            applyTheme();
+            document.querySelectorAll('#settingSortSeg button').forEach(b => b.classList.toggle('active', b.dataset.val === state.settings.sort));
+            document.querySelectorAll('#settingHoldSeg button').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === Number(state.settings.holdMs)));
+        }
+
+        document.querySelectorAll('#settingThemeSeg button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.settings.theme = btn.dataset.val;
+                applyTheme();
+                saveState();
+            });
+        });
+
+        document.querySelectorAll('#settingSortSeg button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.settings.sort = btn.dataset.val;
+                syncSettingsUI();
+                renderLibrary();
+                saveState();
+            });
+        });
+
+        document.querySelectorAll('#settingHoldSeg button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.settings.holdMs = Number(btn.dataset.val);
+                syncSettingsUI();
+                saveState();
+            });
+        });
+
+        // ========================================================================
+        // 14. INITIALIZATION
+        // ========================================================================
+        function applyAllUI() {
+            syncSettingsUI();
+            renderLibCategoryPills();
+            renderLibrary();
+            renderDrillStats();
+            renderStats();
+        }
+
+        init3dCubeDOM();
+        applyAllUI();
+        nextDrillCase();
+    </script>
+</body>
+
+</html>
